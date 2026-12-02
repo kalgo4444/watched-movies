@@ -1,5 +1,5 @@
-import { MoviesListPage } from "@/views/movies-list/movies-list-page";
+import { MoviesListPage } from '@/views/movies-list/movies-list-page';
 
 export default function Page() {
-  return <MoviesListPage />;
+	return <MoviesListPage />;
 }
