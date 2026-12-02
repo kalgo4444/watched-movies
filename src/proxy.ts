@@ -1,37 +1,37 @@
-import { type NextRequest, NextResponse } from "next/server";
-import { updateSession } from "@/shared/lib/supabase/middleware";
+import { type NextRequest, NextResponse } from 'next/server';
+import { updateSession } from '@/shared/lib/supabase/middleware';
 
-const AUTH_PAGES = ["/login", "/register"];
+const AUTH_PAGES = ['/login', '/register'];
 
 function redirectKeepingCookies(
-  request: NextRequest,
-  sessionResponse: NextResponse,
-  pathname: string,
+	request: NextRequest,
+	sessionResponse: NextResponse,
+	pathname: string,
 ) {
-  const redirect = NextResponse.redirect(new URL(pathname, request.url));
-  for (const cookie of sessionResponse.cookies.getAll()) {
-    redirect.cookies.set(cookie);
-  }
-  return redirect;
+	const redirect = NextResponse.redirect(new URL(pathname, request.url));
+	for (const cookie of sessionResponse.cookies.getAll()) {
+		redirect.cookies.set(cookie);
+	}
+	return redirect;
 }
 
 export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request);
-  const isAuthPage = AUTH_PAGES.some((page) =>
-    request.nextUrl.pathname.startsWith(page),
-  );
+	const { response, user } = await updateSession(request);
+	const isAuthPage = AUTH_PAGES.some(page =>
+		request.nextUrl.pathname.startsWith(page),
+	);
 
-  if (!user && !isAuthPage) {
-    return redirectKeepingCookies(request, response, "/login");
-  }
-  if (user && isAuthPage) {
-    return redirectKeepingCookies(request, response, "/movies");
-  }
-  return response;
+	if (!user && !isAuthPage) {
+		return redirectKeepingCookies(request, response, '/login');
+	}
+	if (user && isAuthPage) {
+		return redirectKeepingCookies(request, response, '/movies');
+	}
+	return response;
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+	matcher: [
+		'/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+	],
 };
