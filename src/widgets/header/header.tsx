@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { LogoutButton } from '@/features/auth/ui/logout-button';
-import { createClient } from '@/shared/lib/supabase/server';
+import { getCurrentUser } from '@/shared/lib/supabase/server';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { NavLink } from './nav-link';
 import { NAV_LINK_CLASSES } from './nav-link-classes';
@@ -12,10 +12,7 @@ const NAV_ITEMS = [
 ] as const;
 
 async function UserMenu() {
-	const supabase = await createClient();
-	const {
-		data: { user },
-	} = await supabase.auth.getUser();
+	const user = await getCurrentUser();
 
 	return (
 		<div className='flex items-center gap-3'>

@@ -4,7 +4,7 @@ import { SearchIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Input } from '@/shared/ui/input';
-import { MAX_QUERY_LENGTH } from './max-query-length';
+import { MAX_QUERY_LENGTH } from '../model/max-query-length';
 
 const DEBOUNCE_MS = 400;
 
@@ -50,7 +50,8 @@ export function SearchInput() {
 				placeholder='Search movies…'
 				aria-label='Search movies'
 				className='pl-9'
-				autoFocus
+				// On phones the keyboard would cover existing results.
+				autoFocus={!currentQuery}
 				maxLength={MAX_QUERY_LENGTH}
 			/>
 		</div>

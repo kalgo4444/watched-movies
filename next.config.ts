@@ -26,7 +26,6 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-	/* config options here */
 	poweredByHeader: false,
 	cacheComponents: true,
 	partialPrefetching: true,
@@ -35,6 +34,8 @@ const nextConfig: NextConfig = {
 		return [{ source: '/(.*)', headers: securityHeaders }];
 	},
 	images: {
+		// TMDB image files never change at a given path.
+		minimumCacheTTL: 2_592_000, // 30 days
 		remotePatterns: [
 			{ protocol: 'https', hostname: 'image.tmdb.org', pathname: '/t/p/**' },
 		],

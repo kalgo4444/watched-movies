@@ -1,5 +1,6 @@
 'use client';
 
+import { Trash2Icon } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
@@ -13,7 +14,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/shared/ui/dialog';
-import { removeWatched } from '../actions';
+import { removeWatched } from '../api/actions';
 
 type RemoveWatchedDialogProps = {
 	tmdbId: number;
@@ -41,8 +42,17 @@ export function RemoveWatchedDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger render={<Button size='sm' variant='outline' />}>
-				Remove
+			<DialogTrigger
+				render={
+					<Button
+						size='sm'
+						variant='outline'
+						className='max-sm:size-10 max-sm:px-0'
+					/>
+				}
+			>
+				<Trash2Icon data-icon='inline-start' className='sm:hidden' />
+				<span className='max-sm:sr-only'>Remove</span>
 			</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>

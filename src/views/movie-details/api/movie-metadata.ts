@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getMovie } from '@/entities/movie/api/tmdb';
 import { requireUser } from '@/shared/lib/supabase/require-user';
-import { parseMovieId } from './movie-id';
+import { parseMovieId } from '../model/movie-id';
 
 export async function getMovieMetadata(
 	params: Promise<{ id: string }>,

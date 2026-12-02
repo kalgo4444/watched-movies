@@ -20,7 +20,7 @@ import {
 } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import type { AuthState } from '../actions';
+import type { AuthState } from '../api/actions';
 import { PasswordField } from './password-field';
 
 type AuthFormProps = {

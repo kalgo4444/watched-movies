@@ -13,7 +13,3 @@ export function tmdbImageUrl(
 export function posterUrl(path: string | null, size: ImageSize = 'w342') {
 	return tmdbImageUrl(path, size) ?? POSTER_PLACEHOLDER;
 }
-
-export function releaseYear(date: string | null): string | null {
-	return date ? date.slice(0, 4) : null;
-}

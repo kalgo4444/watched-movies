@@ -6,32 +6,35 @@ This Next.js version may differ from your training data: read the relevant guide
 
 ## Commands
 
-Package manager is Bun.
+Bun is the package manager. No test runner exists; verify with:
 
-- `bun run dev` / `bun run build`
-- `bun run lint` (Biome lint + Prettier check), `bun run format` (Prettier write)
-- `bunx tsc --noEmit` (type check)
-- There is no test runner.
+- `bun run lint`: Biome lint + import order, then Prettier check. Prettier formats (`bun run format`); Biome's formatter is off.
+- `bunx tsc --noEmit`
+- `bun run build`: also catches Cache Components errors (see Rendering).
 
-Prettier (`.prettierrc`) formats; Biome only lints and organizes imports (its formatter is off).
-
-Env variables are listed in `.env.example`. `TMDB_API_KEY` holds the v4 Read Access Token (sent as Bearer).
+Env variables: `.env.example`. `TMDB_API_KEY` holds the v4 Read Access Token (sent as Bearer).
 
 ## Architecture
 
-Feature-Sliced Design, imports go downward only: `app → views → widgets → features → entities → shared`. `views` is the FSD "pages" layer. `src/app` files only render a view. Import files by direct path (no barrel `index.ts`). shadcn components are generated into `src/shared/ui` (Base UI flavour, `base-nova`).
+Feature-Sliced Design, imports go downward only: `app → views → widgets → features → entities → shared`. `views` is the FSD "pages" layer; `src/app` files only render a view. Import files by direct path (no barrel `index.ts`).
+
+Slices split code into `ui/`, `model/`, `api/` and `lib/` segments; Server Actions live in `api/actions.ts`. shadcn components are generated into `src/shared/ui` (Base UI flavour, `base-nova`).
 
 ### Auth and data access
 
-- Supabase is used server-side only; there is no browser client, so session cookies are `httpOnly` (`shared/lib/supabase/cookie-options.ts`).
+- Supabase runs server-side only (no browser client), so session cookies are `httpOnly` (`shared/lib/supabase/cookie-options.ts`).
 - `src/proxy.ts` (Next 16 middleware) refreshes the session and redirects. Every route except `/login` and `/register` is protected.
-- Verify the user again next to protected work: `requireUser()` in views that call TMDB, `getSignedInClient()` in Server Actions.
-- Queries on `watched_movies` do not filter by `user_id`; RLS scopes rows to the user, and the column defaults to `auth.uid()`.
+- Verify the user again next to protected work, using the helpers in `shared/lib/supabase/`: `requireUser()` in views that call TMDB, `getSignedInClient()` in Server Actions, `getCurrentUser()` where UI only shows the user. All three share one React `cache()`d Supabase Auth call per render.
+- Queries on `watched_movies` rely on RLS to scope rows to the user; `user_id` defaults to `auth.uid()`, so queries and inserts leave it out.
 - Server Actions are public endpoints: parse arguments from `unknown` (see `features/toggle-watched/model/input.ts`), return a result object with a generic error message, and log only `error.code`.
-- TMDB is called only from the server through `shared/api/tmdb-client.ts`, whose interceptor strips the Authorization header from errors.
 - Mutations call `revalidatePath('/movies', 'layout')`, which also covers `/movies/[id]`.
-- `getMovie` is wrapped in React `cache()` so `generateMetadata` and the page share one request.
 - `watched_movies` stores a movie snapshot, so `/movies` needs no TMDB calls. The snapshot is fetched server-side on insert, never taken from the client.
+
+### TMDB
+
+- Called only from the server through `shared/api/tmdb-client.ts`, whose interceptor strips the Authorization header from errors.
+- `searchMovies` and `getMovie` (`entities/movie/api/tmdb.ts`) use `'use cache'`: entries are shared across requests and users, and dedupe `generateMetadata` with the page.
+- A `'use cache'` function reads only its arguments: keep cookies, headers and Supabase outside it and pass request data in, so one user's data never lands in a shared entry.
 
 ### Database
 
@@ -41,7 +44,7 @@ No migration tool; SQL is run by hand in the Supabase SQL editor. `supabase/sche
 
 `next.config.ts` enables `cacheComponents`, `partialPrefetching` and the React Compiler.
 
-- Request-time data (`params`, `searchParams`, cookies, Supabase) must sit under a `<Suspense>` boundary or a route `loading.tsx`, or the build fails.
+- Request-time data (`params`, `searchParams`, cookies, Supabase) sits under a `<Suspense>` boundary or a route `loading.tsx`, or the build fails.
 - `createClient()` awaits `connection()` because supabase-js reads `Date.now()`.
 - `usePathname` is request-time data on dynamic routes, so it needs `<Suspense>` too (see `widgets/header/header.tsx`).
 
@@ -49,16 +52,19 @@ No migration tool; SQL is run by hand in the Supabase SQL editor. `supabase/sche
 
 Cache Components keeps a left route mounted but hidden (React `<Activity>`): state and form values survive, and effects re-run on return.
 
-- Trigger navigation and toasts from event handlers or actions; an effect that does so fires again on return (see `features/search-movies/search-input.tsx`, `features/auth/ui/register-form.tsx`).
+- Trigger navigation and toasts from event handlers or actions; an effect that does so fires again on return (see `features/search-movies/ui/search-input.tsx`, `features/auth/ui/register-form.tsx`).
 - Reset state that should not survive in a `useLayoutEffect` cleanup (see `features/auth/ui/auth-form.tsx`).
 - A form `action` prop clears the fields after submit; `auth-form.tsx` dispatches from `onSubmit` to keep them.
-- Hidden routes stay in the DOM, so browser tests must target visible elements.
+- Hidden routes stay in the DOM, so browser tests target visible elements.
+
+### Styling
+
+- Tailwind v4 runs through the `@tailwindcss/turbopack` loader (no PostCSS config); theme lives in `src/app/globals.css`.
+- Touch targets grow on phones with `max-sm:` classes (e.g. `max-sm:h-10` on buttons and inputs); give new buttons the same.
 
 ### Security headers
 
 The CSP in `next.config.ts` allows same-origin resources only. TMDB images work because `next/image` proxies them; any other external script, image or browser fetch needs a CSP change.
-
-Tailwind v4 runs through the `@tailwindcss/turbopack` loader (no PostCSS config); theme lives in `src/app/globals.css`.
 
 ## Docs
 

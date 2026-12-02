@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { type AuthState, register } from '../actions';
+import { type AuthState, register } from '../api/actions';
 import { MIN_PASSWORD_LENGTH } from '../model/password';
 import { AuthForm } from './auth-form';
 

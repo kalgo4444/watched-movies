@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { createClient } from '@/shared/lib/supabase/server';
-import { MIN_PASSWORD_LENGTH } from './model/password';
+import { MIN_PASSWORD_LENGTH } from '../model/password';
 
 export type AuthState = {
 	error: string | null;
