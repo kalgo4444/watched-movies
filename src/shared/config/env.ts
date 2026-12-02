@@ -15,6 +15,10 @@ export const env = {
 	),
 };
 
+export function getTmdbBaseUrl(): string {
+	return process.env.TMDB_BASE_URL || 'https://api.themoviedb.org/3';
+}
+
 export function getTmdbApiKey(): string {
 	return required('TMDB_API_KEY', process.env.TMDB_API_KEY);
 }

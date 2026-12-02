@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+.env*
+.claude
+.playwright-mcp
+audits
+docs
+*.tsbuildinfo
+*.pem
+.DS_Store
+Dockerfile
+compose.yaml

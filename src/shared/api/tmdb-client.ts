@@ -1,11 +1,16 @@
 import 'server-only';
 import axios, { AxiosError } from 'axios';
-import { getTmdbApiKey } from '@/shared/config/env';
+import { getTmdbApiKey, getTmdbBaseUrl } from '@/shared/config/env';
 
 export const tmdbClient = axios.create({
-	baseURL: 'https://api.themoviedb.org/3',
+	baseURL: getTmdbBaseUrl(),
 	timeout: 10_000,
-	headers: { Authorization: `Bearer ${getTmdbApiKey()}` },
+});
+
+// Read the key per request: the Docker build imports this module without it.
+tmdbClient.interceptors.request.use(config => {
+	config.headers.Authorization = `Bearer ${getTmdbApiKey()}`;
+	return config;
 });
 
 // A raw AxiosError carries the Authorization header; drop config/request so it can't reach logs.

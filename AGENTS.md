@@ -6,13 +6,20 @@ This Next.js version may differ from your training data: read the relevant guide
 
 ## Commands
 
-Bun is the package manager. No test runner exists; verify with:
+Bun is the package manager. `bun run dev` starts the dev server. Verify with:
 
 - `bun run lint`: Biome lint + import order, then Prettier check. Prettier formats (`bun run format`); Biome's formatter is off.
 - `bunx tsc --noEmit`
+- `bun run test` (not `bun test`): Vitest + React Testing Library, `*.test.ts(x)` next to the code. `async` Server Components are not supported.
 - `bun run build`: also catches Cache Components errors (see Rendering).
+- Single test: `bun run test src/features/toggle-watched/model/input.test.ts -t 'rejects date'`
+- On a fresh clone, run `bunx next typegen` before `tsc`: route types and `next-env.d.ts` are generated, not committed.
 
-Env variables: `.env.example`. `TMDB_API_KEY` holds the v4 Read Access Token (sent as Bearer).
+CI (`.github/workflows/ci.yml`) runs on pushes and PRs to `develop`, not `main`: lint, typegen, tsc, test, and a Docker build.
+
+Env variables: `.env.example`. `TMDB_API_KEY` holds the v4 Read Access Token (sent as Bearer). `TMDB_BASE_URL` (optional, not in `.env.example`) overrides the TMDB API base URL.
+
+Docker builds receive only the `NEXT_PUBLIC_*` values, so read `TMDB_API_KEY` at request time, never at module load. `docker compose` reads `.env`.
 
 ## Architecture
 
