@@ -26,6 +26,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+	// Self-contained server bundle for the Docker image.
+	output: 'standalone',
 	poweredByHeader: false,
 	cacheComponents: true,
 	partialPrefetching: true,

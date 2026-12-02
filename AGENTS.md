@@ -6,10 +6,11 @@ This Next.js version may differ from your training data: read the relevant guide
 
 ## Commands
 
-Bun is the package manager. No test runner exists; verify with:
+Bun is the package manager. Verify with:
 
 - `bun run lint`: Biome lint + import order, then Prettier check. Prettier formats (`bun run format`); Biome's formatter is off.
 - `bunx tsc --noEmit`
+- `bun run test` (not `bun test`): Vitest + React Testing Library, `*.test.ts(x)` next to the code. `async` Server Components are not supported.
 - `bun run build`: also catches Cache Components errors (see Rendering).
 
 Env variables: `.env.example`. `TMDB_API_KEY` holds the v4 Read Access Token (sent as Bearer).
