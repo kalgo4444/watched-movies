@@ -1,0 +1,21 @@
+create table watched_movies (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade default auth.uid(),
+  tmdb_id int not null,
+  title text not null,
+  poster_path text,
+  release_date date,
+  vote_average numeric(3,1),
+  my_rating smallint check (my_rating between 1 and 10),
+  watched_at date not null default current_date,
+  created_at timestamptz default now(),
+  unique (user_id, tmdb_id)
+);
+
+alter table watched_movies enable row level security;
+
+create policy "own rows" on watched_movies
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Table privileges for signed-in users; RLS above still limits them to their own rows.
+grant select, insert, update, delete on table watched_movies to authenticated;
