@@ -10,11 +10,6 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 const UNIQUE_VIOLATION = '23505';
 const NOT_SIGNED_IN: ActionResult = { ok: false, error: 'Not signed in' };
 
-/** TMDB average as a 1-10 integer; null when the movie has no votes. */
-function toDefaultRating(voteAverage: number): number | null {
-	return Math.round(voteAverage) || null;
-}
-
 function revalidateMovies() {
 	// "layout" also covers /movies/[id].
 	revalidatePath('/movies', 'layout');
@@ -37,7 +32,7 @@ export async function addWatched(rawInput: unknown): Promise<ActionResult> {
 		poster_path: movie.poster_path,
 		release_date: movie.release_date || null,
 		vote_average: movie.vote_average,
-		my_rating: input.myRating ?? toDefaultRating(movie.vote_average),
+		my_rating: input.myRating,
 		watched_at: input.watchedAt,
 	});
 	if (error) {

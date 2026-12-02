@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: 'Watched Movies',
+	title: { default: 'Watched Movies', template: '%s · Watched Movies' },
 	description: 'Personal diary of watched movies',
 };
 
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 		>
 			<body className='min-h-full flex flex-col'>
 				{children}
-				<Toaster />
+				<Toaster theme='light' />
 			</body>
 		</html>
 	);

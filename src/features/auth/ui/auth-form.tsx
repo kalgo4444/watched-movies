@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import {
+	type FormEvent,
+	startTransition,
+	useActionState,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from 'react';
 import { Button } from '@/shared/ui/button';
 import {
 	Card,
@@ -14,6 +21,7 @@ import {
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import type { AuthState } from '../actions';
+import { PasswordField } from './password-field';
 
 type AuthFormProps = {
 	title: string;
@@ -21,6 +29,7 @@ type AuthFormProps = {
 	submitLabel: string;
 	action: (prev: AuthState, formData: FormData) => Promise<AuthState>;
 	alternate: { text: string; href: string; label: string };
+	passwordAutoComplete: 'current-password' | 'new-password';
 	passwordMinLength?: number;
 };
 
@@ -32,17 +41,42 @@ export function AuthForm({
 	submitLabel,
 	action,
 	alternate,
+	passwordAutoComplete,
 	passwordMinLength,
 }: AuthFormProps) {
 	const [state, formAction, isPending] = useActionState(action, initialState);
 
+	const formRef = useRef<HTMLFormElement>(null);
+	const [isStale, setIsStale] = useState(false);
+
+	// Cache Components keeps state after leaving the page: come back to a clean form.
+	useLayoutEffect(() => {
+		const form = formRef.current;
+		return () => {
+			form?.reset();
+			setIsStale(true);
+		};
+	}, []);
+
+	// A form `action` resets the fields after every submit; dispatching manually keeps what was typed.
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const formData = new FormData(event.currentTarget);
+		startTransition(() => {
+			setIsStale(false);
+			formAction(formData);
+		});
+	}
+
 	return (
 		<Card className='w-full max-w-sm'>
 			<CardHeader>
-				<CardTitle>{title}</CardTitle>
+				<CardTitle>
+					<h1>{title}</h1>
+				</CardTitle>
 				<CardDescription>{description}</CardDescription>
 			</CardHeader>
-			<form action={formAction}>
+			<form ref={formRef} action={formAction} onSubmit={handleSubmit}>
 				<CardContent className='flex flex-col gap-4'>
 					<div className='flex flex-col gap-2'>
 						<Label htmlFor='email'>Email</Label>
@@ -54,24 +88,19 @@ export function AuthForm({
 							required
 						/>
 					</div>
-					<div className='flex flex-col gap-2'>
-						<Label htmlFor='password'>Password</Label>
-						<Input
-							id='password'
-							name='password'
-							type='password'
-							autoComplete='current-password'
-							minLength={passwordMinLength}
-							required
-						/>
-					</div>
-					{state.error && (
+					<PasswordField
+						autoComplete={passwordAutoComplete}
+						minLength={passwordMinLength}
+					/>
+					{!isStale && state.error && (
 						<p role='alert' className='text-sm text-destructive'>
 							{state.error}
 						</p>
 					)}
-					{state.message && (
-						<p className='text-sm text-muted-foreground'>{state.message}</p>
+					{!isStale && state.message && (
+						<output className='text-sm text-muted-foreground'>
+							{state.message}
+						</output>
 					)}
 				</CardContent>
 				<CardFooter className='mt-4 flex flex-col gap-3'>

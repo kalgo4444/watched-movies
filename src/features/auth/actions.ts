@@ -4,7 +4,11 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/shared/lib/supabase/server';
 import { MIN_PASSWORD_LENGTH } from './model/password';
 
-export type AuthState = { error: string | null; message: string | null };
+export type AuthState = {
+	error: string | null;
+	message: string | null;
+	redirectTo?: '/login';
+};
 
 type Credentials = { email: string; password: string };
 
@@ -62,20 +66,24 @@ export async function register(
 		const message =
 			error.code === 'weak_password'
 				? error.message
-				: 'Could not create the account. Try again.';
+				: 'Could not create the account. If you already have one, log in.';
 		return { error: message, message: null };
 	}
 	// "Confirm email" enabled in Supabase → no session until the user confirms.
 	if (!data.session) {
 		return {
 			error: null,
-			message: 'Check your email to confirm your account.',
+			message: 'Check your email. If you already have an account, log in.',
 		};
 	}
 
 	// signUp opens a session; close it so the user has to log in explicitly.
 	await supabase.auth.signOut({ scope: 'local' });
-	redirect('/login');
+	return {
+		error: null,
+		message: 'Account created. Please log in.',
+		redirectTo: '/login',
+	};
 }
 
 export async function logout(): Promise<void> {

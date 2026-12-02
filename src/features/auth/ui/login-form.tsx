@@ -10,6 +10,7 @@ export function LoginForm() {
 			description='Welcome back to your movie diary.'
 			submitLabel='Log in'
 			action={login}
+			passwordAutoComplete='current-password'
 			alternate={{
 				text: 'No account?',
 				href: '/register',

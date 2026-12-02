@@ -12,6 +12,7 @@ import { WatchedInfo } from '@/entities/watched/ui/watched-info';
 import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { requireUser } from '@/shared/lib/supabase/require-user';
 import { Badge } from '@/shared/ui/badge';
+import { parseMovieId } from './movie-id';
 
 function formatRuntime(minutes: number | null): string | null {
 	if (!minutes) return null;
@@ -24,8 +25,8 @@ export async function MovieDetailsPage({
 }: {
 	params: Promise<{ id: string }>;
 }) {
-	const id = Number((await params).id);
-	if (!Number.isInteger(id) || id <= 0) notFound();
+	const id = parseMovieId((await params).id);
+	if (!id) notFound();
 
 	await requireUser();
 	const [movie, watched] = await Promise.all([
@@ -42,7 +43,7 @@ export async function MovieDetailsPage({
 	return (
 		<article className='flex flex-col gap-6'>
 			{backdrop && (
-				<div className='relative aspect-21/9 overflow-hidden rounded-xl bg-muted'>
+				<div className='relative aspect-21/9 max-h-80 overflow-hidden rounded-xl bg-muted'>
 					<Image
 						src={backdrop}
 						alt=''
@@ -68,6 +69,13 @@ export async function MovieDetailsPage({
 						<h1 className='text-3xl font-semibold'>{movie.title}</h1>
 						{meta && <p className='text-muted-foreground'>{meta}</p>}
 					</div>
+					<div>
+						<WatchedButton
+							tmdbId={movie.id}
+							movieTitle={movie.title}
+							isWatched={watched !== null}
+						/>
+					</div>
 					{movie.genres.length > 0 && (
 						<div className='flex flex-wrap gap-2'>
 							{movie.genres.map(genre => (
@@ -89,13 +97,6 @@ export async function MovieDetailsPage({
 						/>
 					)}
 					{movie.overview && <p className='max-w-prose'>{movie.overview}</p>}
-					<div>
-						<WatchedButton
-							tmdbId={movie.id}
-							movieTitle={movie.title}
-							isWatched={watched !== null}
-						/>
-					</div>
 				</div>
 			</div>
 		</article>

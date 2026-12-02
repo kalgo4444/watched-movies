@@ -41,7 +41,7 @@ export function MovieCard({
 					/>
 					{voteAverage ? (
 						<Badge className='absolute top-2 left-2 gap-1' title='TMDB rating'>
-							<StarIcon className='size-3' />
+							<StarIcon data-icon='inline-start' />
 							TMDB {voteAverage.toFixed(1)}
 						</Badge>
 					) : null}
