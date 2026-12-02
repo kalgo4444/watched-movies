@@ -1,0 +1,60 @@
+import { StarIcon } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Badge } from "@/shared/ui/badge";
+import { posterUrl, releaseYear } from "../lib/image-url";
+
+type MovieCardProps = {
+  tmdbId: number;
+  title: string;
+  posterPath: string | null;
+  releaseDate: string | null;
+  voteAverage: number | null;
+  /** Extra info under the title (e.g. my rating + watched date). */
+  details?: ReactNode;
+  /** Interactive element rendered outside the link (e.g. WatchedButton). */
+  action?: ReactNode;
+};
+
+export function MovieCard({
+  tmdbId,
+  title,
+  posterPath,
+  releaseDate,
+  voteAverage,
+  details,
+  action,
+}: MovieCardProps) {
+  const year = releaseYear(releaseDate);
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border bg-card">
+      <Link href={`/movies/${tmdbId}`} className="group flex flex-1 flex-col">
+        <div className="relative aspect-2/3 bg-muted">
+          <Image
+            src={posterUrl(posterPath)}
+            alt={title}
+            fill
+            sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
+            className="object-cover transition-opacity group-hover:opacity-90"
+          />
+          {voteAverage ? (
+            <Badge className="absolute top-2 left-2 gap-1" title="TMDB rating">
+              <StarIcon className="size-3" />
+              TMDB {voteAverage.toFixed(1)}
+            </Badge>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1 p-3">
+          <h3 className="line-clamp-2 text-sm font-medium">{title}</h3>
+          {year && (
+            <span className="text-xs text-muted-foreground">{year}</span>
+          )}
+          {details}
+        </div>
+      </Link>
+      {action && <div className="px-3 pb-3">{action}</div>}
+    </article>
+  );
+}
