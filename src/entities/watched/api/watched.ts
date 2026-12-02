@@ -29,11 +29,16 @@ export async function getWatchedByTmdbId(
 	return data;
 }
 
-export async function getWatchedTmdbIds(): Promise<Set<number>> {
+/** Which of `tmdbIds` are in the user's list. */
+export async function getWatchedTmdbIds(
+	tmdbIds: number[],
+): Promise<Set<number>> {
+	if (tmdbIds.length === 0) return new Set();
 	const supabase = await createClient();
 	const { data, error } = await supabase
 		.from(TABLE)
 		.select('tmdb_id')
+		.in('tmdb_id', tmdbIds)
 		.returns<Pick<WatchedMovie, 'tmdb_id'>[]>();
 	if (error) throw new Error(error.message);
 	return new Set(data.map(row => row.tmdb_id));

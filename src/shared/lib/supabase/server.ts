@@ -2,6 +2,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { connection } from 'next/server';
+import { cache } from 'react';
 import { env } from '@/shared/config/env';
 import { cookieOptions } from './cookie-options';
 
@@ -29,11 +30,16 @@ export async function createClient() {
 	});
 }
 
-/** Returns null unless Supabase verifies the session. Check this next to protected work. */
-export async function getSignedInClient() {
+/** Verified user for this request; React `cache()` shares one Supabase Auth call per render. */
+export const getCurrentUser = cache(async () => {
 	const supabase = await createClient();
 	const {
 		data: { user },
 	} = await supabase.auth.getUser();
-	return user ? supabase : null;
+	return user;
+});
+
+/** Returns null unless Supabase verifies the session. Check this next to protected work. */
+export async function getSignedInClient() {
+	return (await getCurrentUser()) ? createClient() : null;
 }

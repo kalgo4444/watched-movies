@@ -25,9 +25,10 @@ export async function MoviesListPage() {
 				</div>
 			) : (
 				<MovieGrid>
-					{movies.map(movie => (
+					{movies.map((movie, index) => (
 						<li key={movie.id}>
 							<MovieCard
+								eager={index < 5}
 								tmdbId={movie.tmdb_id}
 								title={movie.title}
 								posterPath={movie.poster_path}

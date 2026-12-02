@@ -1,6 +1,6 @@
 'use client';
 
-import { login } from '../actions';
+import { login } from '../api/actions';
 import { AuthForm } from './auth-form';
 
 export function LoginForm() {

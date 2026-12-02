@@ -1,23 +1,29 @@
 import { Suspense } from 'react';
 import { MovieCard } from '@/entities/movie/ui/movie-card';
 import { getWatchedTmdbIds } from '@/entities/watched/api/watched';
-import { MAX_QUERY_LENGTH } from '@/features/search-movies/max-query-length';
-import { SearchInput } from '@/features/search-movies/search-input';
+import {
+	parsePage,
+	searchMoviePages,
+} from '@/features/search-movies/api/search-pages';
+import { MAX_QUERY_LENGTH } from '@/features/search-movies/model/max-query-length';
+import { LoadMoreLink } from '@/features/search-movies/ui/load-more-link';
+import { SearchInput } from '@/features/search-movies/ui/search-input';
 import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { requireUser } from '@/shared/lib/supabase/require-user';
 import { Input } from '@/shared/ui/input';
+import { Skeleton } from '@/shared/ui/skeleton';
 import { MovieGrid, MovieGridSkeleton } from '@/widgets/movie-grid/movie-grid';
-import { LoadMoreLink } from './load-more-link';
-import { parsePage, searchMoviePages } from './search-results-data';
+
+const resultsSkeleton = (
+	<MovieGridSkeleton action={<Skeleton className='h-7 w-28 max-sm:h-10' />} />
+);
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function SearchResults({ query, page }: { query: string; page: number }) {
 	await requireUser();
-	const [{ movies, hasMore }, watchedIds] = await Promise.all([
-		searchMoviePages(query, page),
-		getWatchedTmdbIds(),
-	]);
+	const { movies, hasMore } = await searchMoviePages(query, page);
+	const watchedIds = await getWatchedTmdbIds(movies.map(movie => movie.id));
 
 	if (movies.length === 0) {
 		return (
@@ -30,9 +36,10 @@ async function SearchResults({ query, page }: { query: string; page: number }) {
 	return (
 		<div className='flex flex-col gap-6'>
 			<MovieGrid>
-				{movies.map(movie => (
+				{movies.map((movie, index) => (
 					<li key={movie.id}>
 						<MovieCard
+							eager={index < 5}
 							tmdbId={movie.id}
 							title={movie.title}
 							posterPath={movie.poster_path}
@@ -76,7 +83,7 @@ async function SearchResultsByQuery({
 
 	// key resets the boundary so the skeleton shows for every new query.
 	return (
-		<Suspense key={query} fallback={<MovieGridSkeleton />}>
+		<Suspense key={query} fallback={resultsSkeleton}>
 			<SearchResults query={query} page={pageCount} />
 		</Suspense>
 	);
@@ -89,7 +96,7 @@ export function SearchPage({ searchParams }: { searchParams: SearchParams }) {
 			<Suspense fallback={<Input disabled placeholder='Search movies…' />}>
 				<SearchInput />
 			</Suspense>
-			<Suspense fallback={<MovieGridSkeleton />}>
+			<Suspense fallback={resultsSkeleton}>
 				<SearchResultsByQuery searchParams={searchParams} />
 			</Suspense>
 		</section>

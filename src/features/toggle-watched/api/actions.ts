@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getMovie } from '@/entities/movie/api/tmdb';
 import { getSignedInClient } from '@/shared/lib/supabase/server';
-import { isValidTmdbId, parseAddWatchedInput } from './model/input';
+import { isValidTmdbId, parseAddWatchedInput } from '../model/input';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 

@@ -35,7 +35,7 @@ export function PasswordField({ autoComplete, minLength }: PasswordFieldProps) {
 					type='button'
 					variant='ghost'
 					size='icon-sm'
-					className='absolute top-0.5 right-0.5'
+					className='absolute top-0.5 right-0.5 max-sm:size-9'
 					aria-label='Show password'
 					aria-pressed={isVisible}
 					onClick={() => setIsVisible(visible => !visible)}

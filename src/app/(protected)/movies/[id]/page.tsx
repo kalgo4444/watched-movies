@@ -1,5 +1,5 @@
+import { getMovieMetadata } from '@/views/movie-details/api/movie-metadata';
 import { MovieDetailsPage } from '@/views/movie-details/movie-details-page';
-import { getMovieMetadata } from '@/views/movie-details/movie-metadata';
 
 export function generateMetadata({ params }: PageProps<'/movies/[id]'>) {
 	return getMovieMetadata(params);

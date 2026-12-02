@@ -2,17 +2,14 @@ import { StarIcon } from 'lucide-react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getMovie } from '@/entities/movie/api/tmdb';
-import {
-	posterUrl,
-	releaseYear,
-	tmdbImageUrl,
-} from '@/entities/movie/lib/image-url';
+import { posterUrl, tmdbImageUrl } from '@/entities/movie/lib/image-url';
+import { releaseYear } from '@/entities/movie/lib/release-year';
 import { getWatchedByTmdbId } from '@/entities/watched/api/watched';
 import { WatchedInfo } from '@/entities/watched/ui/watched-info';
 import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { requireUser } from '@/shared/lib/supabase/require-user';
 import { Badge } from '@/shared/ui/badge';
-import { parseMovieId } from './movie-id';
+import { parseMovieId } from './model/movie-id';
 
 function formatRuntime(minutes: number | null): string | null {
 	if (!minutes) return null;
@@ -66,7 +63,9 @@ export async function MovieDetailsPage({
 				</div>
 				<div className='flex flex-col gap-4'>
 					<div className='flex flex-col gap-1'>
-						<h1 className='text-3xl font-semibold'>{movie.title}</h1>
+						<h1 className='text-2xl font-semibold sm:text-3xl'>
+							{movie.title}
+						</h1>
 						{meta && <p className='text-muted-foreground'>{meta}</p>}
 					</div>
 					<div>

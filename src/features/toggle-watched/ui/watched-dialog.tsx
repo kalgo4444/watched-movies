@@ -25,7 +25,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/shared/ui/select';
-import { addWatched } from '../actions';
+import { addWatched } from '../api/actions';
 
 type WatchedDialogProps = {
 	tmdbId: number;
@@ -87,7 +87,7 @@ export function WatchedDialog({ tmdbId, movieTitle }: WatchedDialogProps) {
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogTrigger render={<Button size='sm' />}>
+			<DialogTrigger render={<Button size='sm' className='max-sm:h-10' />}>
 				Mark as watched
 			</DialogTrigger>
 			<DialogContent>

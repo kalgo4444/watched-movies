@@ -1,7 +1,7 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
-import { getSignedInClient } from './server';
+import { getCurrentUser } from './server';
 
 export async function requireUser(): Promise<void> {
-	if (!(await getSignedInClient())) redirect('/login');
+	if (!(await getCurrentUser())) redirect('/login');
 }
