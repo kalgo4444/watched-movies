@@ -17,9 +17,8 @@ function redirectKeepingCookies(
 
 export async function proxy(request: NextRequest) {
 	const { response, user } = await updateSession(request);
-	const isAuthPage = AUTH_PAGES.some(page =>
-		request.nextUrl.pathname.startsWith(page),
-	);
+	// Exact match, so a future /login-history route is not public by accident.
+	const isAuthPage = AUTH_PAGES.includes(request.nextUrl.pathname);
 
 	if (!user && !isAuthPage) {
 		return redirectKeepingCookies(request, response, '/login');

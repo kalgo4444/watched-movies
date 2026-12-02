@@ -21,4 +21,5 @@ create policy "own rows" on watched_movies
 revoke all on table watched_movies from anon;
 
 -- Table privileges for signed-in users; RLS above still limits them to their own rows.
-grant select, insert, update, delete on table watched_movies to authenticated;
+-- No update: the app never edits a row, so the REST API shouldn't either.
+grant select, insert, delete on table watched_movies to authenticated;
