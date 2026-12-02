@@ -1,53 +1,30 @@
-'use client';
-
-import { useTransition } from 'react';
-import { toast } from 'sonner';
-import { Button } from '@/shared/ui/button';
-import { removeWatched } from '../actions';
+import { CheckIcon } from 'lucide-react';
+import { Badge } from '@/shared/ui/badge';
+import { RemoveWatchedDialog } from './remove-watched-dialog';
 import { WatchedDialog } from './watched-dialog';
 
 type WatchedButtonProps = {
 	tmdbId: number;
 	movieTitle: string;
 	isWatched: boolean;
-	/** Where to navigate after adding. */
-	redirectTo?: string;
 };
 
 export function WatchedButton({
 	tmdbId,
 	movieTitle,
 	isWatched,
-	redirectTo,
 }: WatchedButtonProps) {
-	const [isPending, startTransition] = useTransition();
-
-	function handleRemove() {
-		startTransition(async () => {
-			const result = await removeWatched(tmdbId);
-			if (result.ok) toast.success(`"${movieTitle}" removed`);
-			else toast.error(result.error);
-		});
-	}
-
 	if (!isWatched) {
-		return (
-			<WatchedDialog
-				tmdbId={tmdbId}
-				movieTitle={movieTitle}
-				redirectTo={redirectTo}
-			/>
-		);
+		return <WatchedDialog tmdbId={tmdbId} movieTitle={movieTitle} />;
 	}
 
 	return (
-		<Button
-			size='sm'
-			variant='outline'
-			onClick={handleRemove}
-			disabled={isPending}
-		>
-			{isPending ? 'Removing…' : '✓ Watched · Remove'}
-		</Button>
+		<div className='flex flex-wrap items-center gap-2'>
+			<Badge variant='secondary'>
+				<CheckIcon data-icon='inline-start' />
+				Watched
+			</Badge>
+			<RemoveWatchedDialog tmdbId={tmdbId} movieTitle={movieTitle} />
+		</div>
 	);
 }

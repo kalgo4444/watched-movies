@@ -2,7 +2,7 @@
 
 import { SearchIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Input } from '@/shared/ui/input';
 import { MAX_QUERY_LENGTH } from './max-query-length';
 
@@ -14,16 +14,31 @@ export function SearchInput() {
 	const currentQuery = searchParams.get('q') ?? '';
 	const [value, setValue] = useState(currentQuery);
 
+	const sentQuery = useRef(currentQuery);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+	// The URL changed from outside (header link, back button): follow it.
 	useEffect(() => {
-		const query = value.trim();
-		if (query === currentQuery) return;
-		const timer = setTimeout(() => {
+		if (currentQuery === sentQuery.current) return;
+		clearTimeout(timer.current);
+		sentQuery.current = currentQuery;
+		setValue(currentQuery);
+	}, [currentQuery]);
+
+	useEffect(() => () => clearTimeout(timer.current), []);
+
+	// Navigate from the event, not an effect: Cache Components keeps this state and replays effects.
+	function handleChange(nextValue: string) {
+		setValue(nextValue);
+		clearTimeout(timer.current);
+		timer.current = setTimeout(() => {
+			const query = nextValue.trim();
+			sentQuery.current = query;
 			router.replace(
 				query ? `/search?q=${encodeURIComponent(query)}` : '/search',
 			);
 		}, DEBOUNCE_MS);
-		return () => clearTimeout(timer);
-	}, [value, currentQuery, router]);
+	}
 
 	return (
 		<div className='relative'>
@@ -31,7 +46,7 @@ export function SearchInput() {
 			<Input
 				type='search'
 				value={value}
-				onChange={e => setValue(e.target.value)}
+				onChange={e => handleChange(e.target.value)}
 				placeholder='Search movies…'
 				aria-label='Search movies'
 				className='pl-9'

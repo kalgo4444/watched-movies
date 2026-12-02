@@ -3,7 +3,7 @@
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
@@ -30,24 +30,24 @@ import { addWatched } from '../actions';
 type WatchedDialogProps = {
 	tmdbId: number;
 	movieTitle: string;
-	redirectTo?: string;
 };
 
 const RATING_ITEMS = [
-	{ value: null, label: "Movie's rating" },
+	{ value: null, label: 'No rating' },
 	...Array.from({ length: 10 }, (_, i) => ({
 		value: String(10 - i),
 		label: `${10 - i} / 10`,
 	})),
 ];
 
-export function WatchedDialog({
-	tmdbId,
-	movieTitle,
-	redirectTo,
-}: WatchedDialogProps) {
+export function WatchedDialog({ tmdbId, movieTitle }: WatchedDialogProps) {
 	const router = useRouter();
+	const id = useId();
+	const dateLabelId = `${id}-date-label`;
+	const dateId = `${id}-date`;
+	const ratingId = `${id}-rating`;
 	const [open, setOpen] = useState(false);
+	const [dateOpen, setDateOpen] = useState(false);
 	const [watchedAt, setWatchedAt] = useState<Date | undefined>();
 	const [rating, setRating] = useState<string | null>(null);
 	const [isPending, startTransition] = useTransition();
@@ -59,6 +59,11 @@ export function WatchedDialog({
 			setRating(null);
 		}
 		setOpen(nextOpen);
+	}
+
+	function handleDateSelect(date: Date) {
+		setWatchedAt(date);
+		setDateOpen(false);
 	}
 
 	function handleSubmit() {
@@ -73,9 +78,10 @@ export function WatchedDialog({
 				toast.error(result.error);
 				return;
 			}
-			toast.success(`"${movieTitle}" marked as watched`);
+			toast.success(`"${movieTitle}" marked as watched`, {
+				action: { label: 'View list', onClick: () => router.push('/movies') },
+			});
 			setOpen(false);
-			if (redirectTo) router.push(redirectTo);
 		});
 	}
 
@@ -91,32 +97,38 @@ export function WatchedDialog({
 				</DialogHeader>
 				<div className='flex flex-col gap-4'>
 					<div className='flex flex-col gap-2'>
-						<Label>Watched on</Label>
-						<Popover>
+						<Label id={dateLabelId} htmlFor={dateId}>
+							Watched on
+						</Label>
+						<Popover open={dateOpen} onOpenChange={setDateOpen}>
 							<PopoverTrigger
+								id={dateId}
+								aria-labelledby={`${dateLabelId} ${dateId}`}
 								render={<Button variant='outline' className='justify-start' />}
 							>
-								<CalendarIcon />
+								<CalendarIcon data-icon='inline-start' />
 								{watchedAt ? format(watchedAt, 'd MMM yyyy') : 'Pick a date'}
 							</PopoverTrigger>
 							<PopoverContent className='w-auto p-0' align='start'>
 								<Calendar
 									mode='single'
+									required
+									defaultMonth={watchedAt}
 									selected={watchedAt}
-									onSelect={setWatchedAt}
+									onSelect={handleDateSelect}
 									disabled={{ after: new Date() }}
 								/>
 							</PopoverContent>
 						</Popover>
 					</div>
 					<div className='flex flex-col gap-2'>
-						<Label>My rating</Label>
+						<Label htmlFor={ratingId}>My rating</Label>
 						<Select
 							items={RATING_ITEMS}
 							value={rating}
 							onValueChange={setRating}
 						>
-							<SelectTrigger className='w-full'>
+							<SelectTrigger id={ratingId} className='w-full'>
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>

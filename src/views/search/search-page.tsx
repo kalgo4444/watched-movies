@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { searchMovies } from '@/entities/movie/api/tmdb';
 import { MovieCard } from '@/entities/movie/ui/movie-card';
 import { getWatchedTmdbIds } from '@/entities/watched/api/watched';
 import { MAX_QUERY_LENGTH } from '@/features/search-movies/max-query-length';
@@ -8,17 +7,19 @@ import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { requireUser } from '@/shared/lib/supabase/require-user';
 import { Input } from '@/shared/ui/input';
 import { MovieGrid, MovieGridSkeleton } from '@/widgets/movie-grid/movie-grid';
+import { LoadMoreLink } from './load-more-link';
+import { parsePage, searchMoviePages } from './search-results-data';
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-async function SearchResults({ query }: { query: string }) {
+async function SearchResults({ query, page }: { query: string; page: number }) {
 	await requireUser();
-	const [{ results }, watchedIds] = await Promise.all([
-		searchMovies(query),
+	const [{ movies, hasMore }, watchedIds] = await Promise.all([
+		searchMoviePages(query, page),
 		getWatchedTmdbIds(),
 	]);
 
-	if (results.length === 0) {
+	if (movies.length === 0) {
 		return (
 			<p className='text-muted-foreground'>
 				No movies found for &ldquo;{query}&rdquo;.
@@ -27,27 +28,33 @@ async function SearchResults({ query }: { query: string }) {
 	}
 
 	return (
-		<MovieGrid>
-			{results.map(movie => (
-				<li key={movie.id}>
-					<MovieCard
-						tmdbId={movie.id}
-						title={movie.title}
-						posterPath={movie.poster_path}
-						releaseDate={movie.release_date}
-						voteAverage={movie.vote_average}
-						action={
-							<WatchedButton
-								tmdbId={movie.id}
-								movieTitle={movie.title}
-								isWatched={watchedIds.has(movie.id)}
-								redirectTo='/movies'
-							/>
-						}
-					/>
-				</li>
-			))}
-		</MovieGrid>
+		<div className='flex flex-col gap-6'>
+			<MovieGrid>
+				{movies.map(movie => (
+					<li key={movie.id}>
+						<MovieCard
+							tmdbId={movie.id}
+							title={movie.title}
+							posterPath={movie.poster_path}
+							releaseDate={movie.release_date}
+							voteAverage={movie.vote_average}
+							action={
+								<WatchedButton
+									tmdbId={movie.id}
+									movieTitle={movie.title}
+									isWatched={watchedIds.has(movie.id)}
+								/>
+							}
+						/>
+					</li>
+				))}
+			</MovieGrid>
+			{hasMore && (
+				<LoadMoreLink
+					href={`/search?q=${encodeURIComponent(query)}&page=${page + 1}`}
+				/>
+			)}
+		</div>
 	);
 }
 
@@ -56,8 +63,9 @@ async function SearchResultsByQuery({
 }: {
 	searchParams: SearchParams;
 }) {
-	const { q } = await searchParams;
+	const { q, page } = await searchParams;
 	const raw = (Array.isArray(q) ? q[0] : q)?.trim() ?? '';
+	const pageCount = parsePage(Array.isArray(page) ? page[0] : page);
 	const query = raw.slice(0, MAX_QUERY_LENGTH);
 
 	if (!query) {
@@ -69,7 +77,7 @@ async function SearchResultsByQuery({
 	// key resets the boundary so the skeleton shows for every new query.
 	return (
 		<Suspense key={query} fallback={<MovieGridSkeleton />}>
-			<SearchResults query={query} />
+			<SearchResults query={query} page={pageCount} />
 		</Suspense>
 	);
 }
