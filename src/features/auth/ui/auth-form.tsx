@@ -44,9 +44,16 @@ export function AuthForm({
 	passwordAutoComplete,
 	passwordMinLength,
 }: AuthFormProps) {
-	const [state, formAction, isPending] = useActionState(action, initialState);
-
 	const formRef = useRef<HTMLFormElement>(null);
+	const [state, formAction, isPending] = useActionState(
+		async (prev: AuthState, formData: FormData) => {
+			const next = await action(prev, formData);
+			// A message means success: clear the fields. Errors keep them.
+			if (next.message) formRef.current?.reset();
+			return next;
+		},
+		initialState,
+	);
 	const [isStale, setIsStale] = useState(false);
 
 	// Cache Components keeps state after leaving the page: come back to a clean form.
