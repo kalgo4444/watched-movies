@@ -8,7 +8,13 @@ import { routeTree } from './routeTree.gen';
 export function getRouter() {
 	// One QueryClient per router (= per SSR request), so users never share a cache.
 	const queryClient = new QueryClient({
-		defaultOptions: { queries: { staleTime: 60_000 } },
+		defaultOptions: {
+			queries: {
+				staleTime: 5 * 60_000,
+				// Browser only: on the server a finite gcTime keeps each request's cache in memory.
+				gcTime: typeof window === 'undefined' ? Infinity : 24 * 60 * 60_000,
+			},
+		},
 	});
 
 	const router = createTanStackRouter({
