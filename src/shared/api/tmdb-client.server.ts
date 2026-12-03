@@ -1,0 +1,31 @@
+import { getTmdbApiKey, getTmdbBaseUrl } from '@/shared/config/env.server';
+
+const TIMEOUT_MS = 10_000;
+
+type QueryParams = Record<string, string | number | boolean>;
+
+/** Carries only the status, never the request, so the token can't reach logs. */
+export class TmdbError extends Error {
+	constructor(readonly status: number) {
+		super(`TMDB request failed: ${status}`);
+	}
+}
+
+export async function tmdbGet<T>(
+	path: string,
+	params: QueryParams = {},
+): Promise<T> {
+	const url = new URL(`${getTmdbBaseUrl()}${path}`);
+	for (const [key, value] of Object.entries(params)) {
+		url.searchParams.set(key, String(value));
+	}
+	const response = await fetch(url, {
+		headers: {
+			Authorization: `Bearer ${getTmdbApiKey()}`,
+			Accept: 'application/json',
+		},
+		signal: AbortSignal.timeout(TIMEOUT_MS),
+	});
+	if (!response.ok) throw new TmdbError(response.status);
+	return (await response.json()) as T;
+}

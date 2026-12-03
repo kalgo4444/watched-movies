@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      target: ${APP_ENV:-production}
+    env_file: .env
+    environment:
+      PORT: ${PORT:-3000}
+    ports:
+      - '${PORT:-3000}:${PORT:-3000}'
+    # Used by `docker compose up --watch` in development.
+    develop:
+      watch:
+        - { action: sync, path: ./src, target: /app/src }
+        - { action: sync, path: ./public, target: /app/public }
+        - { action: rebuild, path: ./package.json }
+        - { action: rebuild, path: ./package-lock.json }
+        - { action: rebuild, path: ./vite.config.ts }
+    restart: unless-stopped

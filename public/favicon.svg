@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#171717"/>
+  <!-- clapperboard -->
+  <path fill="#fafafa" d="M5 7h4l-2 5H5zM12 7h5l-2 5h-5zM20 7h5l-2 5h-5zM27 8v4h-1.600z"/>
+  <rect x="5" y="14" width="22" height="13" rx="2" fill="#fafafa"/>
+  <!-- watched check -->
+  <path d="m11 20.500 3.500 3.500 6.500-7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
