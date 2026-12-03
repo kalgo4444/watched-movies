@@ -70,6 +70,16 @@ describe('SearchInput', () => {
 		expect(replace).toHaveBeenCalledExactlyOnceWith('/search');
 	});
 
+	it('clears and refocuses the input with the clear button', () => {
+		searchParams = new URLSearchParams({ q: 'dune' });
+		render(<SearchInput />);
+		fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+		wait(400);
+		expect(getInput().value).toBe('');
+		expect(document.activeElement).toBe(getInput());
+		expect(replace).toHaveBeenCalledExactlyOnceWith('/search');
+	});
+
 	it('follows a URL change and cancels the pending search', () => {
 		const { rerender } = render(<SearchInput />);
 		type('dune');

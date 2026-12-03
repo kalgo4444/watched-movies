@@ -92,7 +92,7 @@ async function SearchResultsByQuery({
 export function SearchPage({ searchParams }: { searchParams: SearchParams }) {
 	return (
 		<section className='flex flex-col gap-6'>
-			<h1 className='text-2xl font-semibold'>Search</h1>
+			<h1 className='sr-only'>Search</h1>
 			<Suspense fallback={<Input disabled placeholder='Search movies…' />}>
 				<SearchInput />
 			</Suspense>

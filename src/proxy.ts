@@ -16,14 +16,17 @@ function redirectKeepingCookies(
 }
 
 export async function proxy(request: NextRequest) {
-	const { response, user } = await updateSession(request);
 	// Exact match, so a future /login-history route is not public by accident.
 	const isAuthPage = AUTH_PAGES.includes(request.nextUrl.pathname);
+	// Views redirect a revoked session to /login; trusting its token there would bounce it back.
+	const { response, isSignedIn } = await updateSession(request, {
+		verify: isAuthPage,
+	});
 
-	if (!user && !isAuthPage) {
+	if (!isSignedIn && !isAuthPage) {
 		return redirectKeepingCookies(request, response, '/login');
 	}
-	if (user && isAuthPage) {
+	if (isSignedIn && isAuthPage) {
 		return redirectKeepingCookies(request, response, '/movies');
 	}
 	return response;

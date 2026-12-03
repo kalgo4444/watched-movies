@@ -10,6 +10,7 @@ import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
 import { requireUser } from '@/shared/lib/supabase/require-user';
 import { Badge } from '@/shared/ui/badge';
 import { parseMovieId } from './model/movie-id';
+import { BackButton } from './ui/back-button';
 
 function formatRuntime(minutes: number | null): string | null {
 	if (!minutes) return null;
@@ -39,6 +40,7 @@ export async function MovieDetailsPage({
 
 	return (
 		<article className='flex flex-col gap-6'>
+			<BackButton />
 			{backdrop && (
 				<div className='relative aspect-21/9 max-h-80 overflow-hidden rounded-xl bg-muted'>
 					<Image
@@ -51,23 +53,22 @@ export async function MovieDetailsPage({
 					/>
 				</div>
 			)}
-			<div className='flex flex-col gap-6 sm:flex-row'>
-				<div className='relative aspect-2/3 w-40 shrink-0 overflow-hidden rounded-xl bg-muted sm:w-56'>
+			<div className='grid grid-cols-[7rem_1fr] gap-4 sm:grid-cols-[14rem_1fr] sm:grid-rows-[auto_1fr] sm:gap-x-6'>
+				<div className='relative aspect-2/3 self-start overflow-hidden rounded-xl bg-muted sm:row-span-2'>
 					<Image
 						src={posterUrl(movie.poster_path, 'w500')}
 						alt={movie.title}
 						fill
-						sizes='224px'
+						loading='eager'
+						sizes='(min-width: 640px) 224px, 112px'
 						className='object-cover'
 					/>
 				</div>
-				<div className='flex flex-col gap-4'>
-					<div className='flex flex-col gap-1'>
-						<h1 className='text-2xl font-semibold sm:text-3xl'>
-							{movie.title}
-						</h1>
-						{meta && <p className='text-muted-foreground'>{meta}</p>}
-					</div>
+				<div className='flex flex-col gap-1 max-sm:self-center'>
+					<h1 className='text-2xl font-semibold sm:text-3xl'>{movie.title}</h1>
+					{meta && <p className='text-muted-foreground'>{meta}</p>}
+				</div>
+				<div className='col-span-2 flex flex-col gap-4 sm:col-span-1'>
 					<div>
 						<WatchedButton
 							tmdbId={movie.id}
