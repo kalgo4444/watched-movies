@@ -1,6 +1,5 @@
+import { Link } from '@tanstack/react-router';
 import { StarIcon } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Badge } from '@/shared/ui/badge';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -35,15 +34,17 @@ export function MovieCard({
 
 	return (
 		<article className='flex h-full flex-col overflow-hidden rounded-xl border bg-card'>
-			<Link href={`/movies/${tmdbId}`} className='group flex flex-1 flex-col'>
+			<Link
+				to='/movies/$id'
+				params={{ id: String(tmdbId) }}
+				className='group flex flex-1 flex-col'
+			>
 				<div className='relative aspect-2/3 bg-muted'>
-					<Image
+					<img
 						src={posterUrl(posterPath)}
 						alt={title}
-						fill
 						loading={eager ? 'eager' : 'lazy'}
-						sizes='(min-width: 1152px) 220px, (min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw'
-						className='object-cover transition-opacity group-hover:opacity-90'
+						className='absolute inset-0 size-full object-cover transition-opacity group-hover:opacity-90'
 					/>
 					{voteAverage ? (
 						<Badge className='absolute top-2 left-2 gap-1' title='TMDB rating'>

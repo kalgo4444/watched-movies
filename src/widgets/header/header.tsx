@@ -1,55 +1,42 @@
-import Link from 'next/link';
-import { Suspense } from 'react';
+import { Link } from '@tanstack/react-router';
 import { LogoutButton } from '@/features/auth/ui/logout-button';
-import { getCurrentUser } from '@/shared/lib/supabase/server';
 import { Brand } from '@/shared/ui/brand';
-import { Skeleton } from '@/shared/ui/skeleton';
-import { NavLink } from './nav-link';
-import { NAV_LINK_CLASSES } from './nav-link-classes';
 
 const NAV_ITEMS = [
-	{ href: '/movies', label: 'Movies' },
-	{ href: '/search', label: 'Search' },
+	{ to: '/movies', label: 'Movies' },
+	{ to: '/search', label: 'Search' },
 ] as const;
 
-async function UserMenu() {
-	const user = await getCurrentUser();
-
-	return (
-		<div className='flex items-center gap-3'>
-			<span className='hidden text-sm text-muted-foreground sm:inline'>
-				{user?.email}
-			</span>
-			<LogoutButton />
-		</div>
-	);
-}
-
-export function Header() {
+export function Header({ email }: { email: string | null }) {
 	return (
 		<header className='border-b'>
 			<div className='mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4'>
 				<nav className='flex items-center gap-4 text-sm font-medium'>
-					<Link href='/movies' className='mr-2 flex items-center max-sm:h-10'>
+					<Link to='/movies' className='mr-2 flex items-center max-sm:h-10'>
 						<Brand labelClassName='max-sm:sr-only' />
 					</Link>
 					{NAV_ITEMS.map(item => (
-						// usePathname is request-time data on /movies/[id].
-						<Suspense
-							key={item.href}
-							fallback={
-								<Link href={item.href} className={NAV_LINK_CLASSES}>
-									{item.label}
-								</Link>
-							}
+						<Link
+							key={item.to}
+							to={item.to}
+							className='py-3'
+							activeProps={{
+								className: 'underline decoration-2 underline-offset-8',
+							}}
+							inactiveProps={{
+								className: 'text-muted-foreground hover:text-foreground',
+							}}
 						>
-							<NavLink {...item} />
-						</Suspense>
+							{item.label}
+						</Link>
 					))}
 				</nav>
-				<Suspense fallback={<Skeleton className='h-8 w-40' />}>
-					<UserMenu />
-				</Suspense>
+				<div className='flex items-center gap-3'>
+					<span className='hidden text-sm text-muted-foreground sm:inline'>
+						{email}
+					</span>
+					<LogoutButton />
+				</div>
 			</div>
 		</header>
 	);

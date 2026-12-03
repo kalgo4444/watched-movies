@@ -1,45 +1,37 @@
-import 'server-only';
-import { createClient } from '@/shared/lib/supabase/server';
+import { queryOptions } from '@tanstack/react-query';
+import { createServerFn } from '@tanstack/react-start';
+import { authMiddleware } from '@/shared/api/auth-middleware';
 import type { WatchedMovie } from '../model/types';
 
-const TABLE = 'watched_movies';
+export const WATCHED_TABLE = 'watched_movies';
 
-export async function getWatchedList(): Promise<WatchedMovie[]> {
-	const supabase = await createClient();
-	const { data, error } = await supabase
-		.from(TABLE)
-		.select('*')
-		.order('watched_at', { ascending: false })
-		.order('created_at', { ascending: false })
-		.returns<WatchedMovie[]>();
-	if (error) throw new Error(error.message);
-	return data;
-}
+// RLS scopes rows to the signed-in user, so queries leave user_id out.
+export const getWatchedListFn = createServerFn({ method: 'GET' })
+	.middleware([authMiddleware])
+	.handler(async ({ context }) => {
+		const { data, error } = await context.supabase
+			.from(WATCHED_TABLE)
+			.select('*')
+			.order('watched_at', { ascending: false })
+			.order('created_at', { ascending: false })
+			.returns<WatchedMovie[]>();
+		if (error) {
+			console.error('watched list failed', error.code);
+			throw new Error('Could not load your movies');
+		}
+		return data;
+	});
 
-export async function getWatchedByTmdbId(
-	tmdbId: number,
-): Promise<WatchedMovie | null> {
-	const supabase = await createClient();
-	const { data, error } = await supabase
-		.from(TABLE)
-		.select('*')
-		.eq('tmdb_id', tmdbId)
-		.maybeSingle<WatchedMovie>();
-	if (error) throw new Error(error.message);
-	return data;
-}
+export const watchedKeys = {
+	all: ['watched'] as const,
+};
 
-/** Which of `tmdbIds` are in the user's list. */
-export async function getWatchedTmdbIds(
-	tmdbIds: number[],
-): Promise<Set<number>> {
-	if (tmdbIds.length === 0) return new Set();
-	const supabase = await createClient();
-	const { data, error } = await supabase
-		.from(TABLE)
-		.select('tmdb_id')
-		.in('tmdb_id', tmdbIds)
-		.returns<Pick<WatchedMovie, 'tmdb_id'>[]>();
-	if (error) throw new Error(error.message);
-	return new Set(data.map(row => row.tmdb_id));
-}
+/**
+ * One cached list serves /movies, the "watched" marks on /search and the details page.
+ * Mutations write their result into `watchedKeys.all` instead of refetching.
+ */
+export const watchedListQueryOptions = () =>
+	queryOptions({
+		queryKey: watchedKeys.all,
+		queryFn: () => getWatchedListFn(),
+	});

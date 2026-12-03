@@ -1,7 +1,5 @@
-'use client';
-
 import { Trash2Icon } from 'lucide-react';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import {
@@ -14,7 +12,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/shared/ui/dialog';
-import { type ActionResult, removeWatched } from '../api/actions';
+import { useRemoveWatched } from '../model/use-watched-mutations';
 
 type RemoveWatchedDialogProps = {
 	tmdbId: number;
@@ -26,20 +24,19 @@ export function RemoveWatchedDialog({
 	movieTitle,
 }: RemoveWatchedDialogProps) {
 	const [open, setOpen] = useState(false);
-	const [isPending, startTransition] = useTransition();
+	const removeWatched = useRemoveWatched();
 
 	function handleRemove() {
-		startTransition(async () => {
-			const result = await removeWatched(tmdbId).catch((): ActionResult => ({
-				ok: false,
-				error: 'Could not remove. Try again.',
-			}));
-			if (!result.ok) {
-				toast.error(result.error);
-				return;
-			}
-			toast.success(`"${movieTitle}" removed`);
-			setOpen(false);
+		removeWatched.mutate(tmdbId, {
+			onSuccess: result => {
+				if (!result.ok) {
+					toast.error(result.error);
+					return;
+				}
+				toast.success(`"${movieTitle}" removed`);
+				setOpen(false);
+			},
+			onError: () => toast.error('Could not remove. Try again.'),
 		});
 	}
 
@@ -72,9 +69,9 @@ export function RemoveWatchedDialog({
 					<Button
 						variant='destructive'
 						onClick={handleRemove}
-						disabled={isPending}
+						disabled={removeWatched.isPending}
 					>
-						{isPending ? 'Removing…' : 'Remove'}
+						{removeWatched.isPending ? 'Removing…' : 'Remove'}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -8,13 +8,9 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SearchInput } from './search-input';
 
-const replace = vi.fn();
-let searchParams = new URLSearchParams();
+const navigate = vi.fn();
 
-vi.mock('next/navigation', () => ({
-	useRouter: () => ({ replace }),
-	useSearchParams: () => searchParams,
-}));
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
 
 function getInput(): HTMLInputElement {
 	return screen.getByRole<HTMLInputElement>('searchbox', {
@@ -32,11 +28,14 @@ function wait(ms: number) {
 	});
 }
 
+function searchFor(search: { q?: string }) {
+	return { to: '/search', search, replace: true };
+}
+
 describe('SearchInput', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
-		replace.mockClear();
-		searchParams = new URLSearchParams();
+		navigate.mockClear();
 	});
 
 	afterEach(() => {
@@ -45,48 +44,44 @@ describe('SearchInput', () => {
 	});
 
 	it('shows the query from the URL', () => {
-		searchParams = new URLSearchParams({ q: 'dune' });
-		render(<SearchInput />);
+		render(<SearchInput query='dune' />);
 		expect(getInput().value).toBe('dune');
 	});
 
 	it('navigates once, after the debounce delay', () => {
-		render(<SearchInput />);
+		render(<SearchInput query='' />);
 		type('du');
 		wait(200);
 		type(' dune ');
 		wait(399);
-		expect(replace).not.toHaveBeenCalled();
+		expect(navigate).not.toHaveBeenCalled();
 
 		wait(1);
-		expect(replace).toHaveBeenCalledExactlyOnceWith('/search?q=dune');
+		expect(navigate).toHaveBeenCalledExactlyOnceWith(searchFor({ q: 'dune' }));
 	});
 
 	it('drops the query when the input is cleared', () => {
-		searchParams = new URLSearchParams({ q: 'dune' });
-		render(<SearchInput />);
+		render(<SearchInput query='dune' />);
 		type('');
 		wait(400);
-		expect(replace).toHaveBeenCalledExactlyOnceWith('/search');
+		expect(navigate).toHaveBeenCalledExactlyOnceWith(searchFor({}));
 	});
 
 	it('clears and refocuses the input with the clear button', () => {
-		searchParams = new URLSearchParams({ q: 'dune' });
-		render(<SearchInput />);
+		render(<SearchInput query='dune' />);
 		fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
 		wait(400);
 		expect(getInput().value).toBe('');
 		expect(document.activeElement).toBe(getInput());
-		expect(replace).toHaveBeenCalledExactlyOnceWith('/search');
+		expect(navigate).toHaveBeenCalledExactlyOnceWith(searchFor({}));
 	});
 
 	it('follows a URL change and cancels the pending search', () => {
-		const { rerender } = render(<SearchInput />);
+		const { rerender } = render(<SearchInput query='' />);
 		type('dune');
-		searchParams = new URLSearchParams({ q: 'alien' });
-		rerender(<SearchInput />);
+		rerender(<SearchInput query='alien' />);
 		wait(400);
 		expect(getInput().value).toBe('alien');
-		expect(replace).not.toHaveBeenCalled();
+		expect(navigate).not.toHaveBeenCalled();
 	});
 });

@@ -21,23 +21,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-      # Route types and next-env.d.ts are generated, not committed.
-      - run: bunx next typegen
-      - run: bunx tsc --noEmit
-      - run: bun run test
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run format:check
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
 
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Placeholder values: this image only proves the build works.
-      - run: >-
-          docker build
-          --build-arg NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co
-          --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=placeholder
-          .
+      - run: docker build .

@@ -1,15 +1,6 @@
-'use client';
-
-import Link from 'next/link';
-import { unstable_rethrow } from 'next/navigation';
-import {
-	type FormEvent,
-	startTransition,
-	useActionState,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { type FormEvent, useRef } from 'react';
 import { Button } from '@/shared/ui/button';
 import {
 	Card,
@@ -21,66 +12,55 @@ import {
 } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
-import type { AuthState } from '../api/actions';
+import type { AuthResult, Credentials } from '../api/auth';
 import { PasswordField } from './password-field';
 
 type AuthFormProps = {
 	title: string;
 	description: string;
 	submitLabel: string;
-	action: (prev: AuthState, formData: FormData) => Promise<AuthState>;
-	alternate: { text: string; href: string; label: string };
+	submit: (credentials: Credentials) => Promise<AuthResult>;
+	/** Runs after a result without an error. */
+	onSuccess: (result: AuthResult) => void | Promise<void>;
+	alternate: { text: string; to: '/login' | '/register'; label: string };
 	passwordAutoComplete: 'current-password' | 'new-password';
 	passwordMinLength?: number;
 };
-
-const initialState: AuthState = { error: null, message: null };
 
 export function AuthForm({
 	title,
 	description,
 	submitLabel,
-	action,
+	submit,
+	onSuccess,
 	alternate,
 	passwordAutoComplete,
 	passwordMinLength,
 }: AuthFormProps) {
 	const formRef = useRef<HTMLFormElement>(null);
-	const [state, formAction, isPending] = useActionState(
-		async (prev: AuthState, formData: FormData) => {
-			try {
-				const next = await action(prev, formData);
-				// A message means success: clear the fields. Errors keep them.
-				if (next.message) formRef.current?.reset();
-				return next;
-			} catch (error) {
-				// A redirect() inside the action arrives as a thrown error.
-				unstable_rethrow(error);
-				return { error: 'Something went wrong. Try again.', message: null };
-			}
+	const mutation = useMutation({
+		mutationFn: submit,
+		onSuccess: async result => {
+			if (result.error) return;
+			// A message means success: clear the fields. Errors keep them.
+			if (result.message) formRef.current?.reset();
+			await onSuccess(result);
 		},
-		initialState,
-	);
-	const [isStale, setIsStale] = useState(false);
+	});
 
-	// Cache Components keeps state after leaving the page: come back to a clean form.
-	useLayoutEffect(() => {
-		const form = formRef.current;
-		return () => {
-			form?.reset();
-			setIsStale(true);
-		};
-	}, []);
-
-	// A form `action` resets the fields after every submit; dispatching manually keeps what was typed.
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const formData = new FormData(event.currentTarget);
-		startTransition(() => {
-			setIsStale(false);
-			formAction(formData);
+		mutation.mutate({
+			email: String(formData.get('email') ?? ''),
+			password: String(formData.get('password') ?? ''),
 		});
 	}
+
+	const error = mutation.isError
+		? 'Something went wrong. Try again.'
+		: mutation.data?.error;
+	const message = mutation.data?.message;
 
 	return (
 		<Card className='w-full max-w-sm'>
@@ -90,7 +70,7 @@ export function AuthForm({
 				</CardTitle>
 				<CardDescription>{description}</CardDescription>
 			</CardHeader>
-			<form ref={formRef} action={formAction} onSubmit={handleSubmit}>
+			<form ref={formRef} onSubmit={handleSubmit}>
 				<CardContent className='flex flex-col gap-4'>
 					<div className='flex flex-col gap-2'>
 						<Label htmlFor='email'>Email</Label>
@@ -106,24 +86,26 @@ export function AuthForm({
 						autoComplete={passwordAutoComplete}
 						minLength={passwordMinLength}
 					/>
-					{!isStale && state.error && (
+					{error && (
 						<p role='alert' className='text-sm text-destructive'>
-							{state.error}
+							{error}
 						</p>
 					)}
-					{!isStale && state.message && (
-						<output className='text-sm text-muted-foreground'>
-							{state.message}
-						</output>
+					{message && (
+						<output className='text-sm text-muted-foreground'>{message}</output>
 					)}
 				</CardContent>
 				<CardFooter className='mt-4 flex flex-col gap-3'>
-					<Button type='submit' className='w-full' disabled={isPending}>
-						{isPending ? 'Please wait…' : submitLabel}
+					<Button
+						type='submit'
+						className='w-full'
+						disabled={mutation.isPending}
+					>
+						{mutation.isPending ? 'Please wait…' : submitLabel}
 					</Button>
 					<p className='text-sm text-muted-foreground'>
 						{alternate.text}{' '}
-						<Link href={alternate.href} className='underline'>
+						<Link to={alternate.to} className='underline'>
 							{alternate.label}
 						</Link>
 					</p>

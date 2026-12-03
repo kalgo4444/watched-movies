@@ -1,20 +1,15 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { type AuthState, register } from '../api/actions';
+import { type AuthResult, registerFn } from '../api/auth';
 import { MIN_PASSWORD_LENGTH } from '../model/password';
 import { AuthForm } from './auth-form';
 
 export function RegisterForm() {
-	const router = useRouter();
+	const navigate = useNavigate();
 
-	// Notify from the action, not an effect: Cache Components keeps route state and would replay effects.
-	async function registerAndNotify(prev: AuthState, formData: FormData) {
-		const next = await register(prev, formData);
-		if (next.message) toast.success(next.message);
-		if (next.redirectTo) router.push(next.redirectTo);
-		return next;
+	async function handleSuccess(result: AuthResult) {
+		if (result.message) toast.success(result.message);
+		if (result.redirectTo) await navigate({ to: result.redirectTo });
 	}
 
 	return (
@@ -22,12 +17,13 @@ export function RegisterForm() {
 			title='Register'
 			description='Start your watched movies diary.'
 			submitLabel='Create account'
-			action={registerAndNotify}
+			submit={credentials => registerFn({ data: credentials })}
+			onSuccess={handleSuccess}
 			passwordAutoComplete='new-password'
 			passwordMinLength={MIN_PASSWORD_LENGTH}
 			alternate={{
 				text: 'Already have an account?',
-				href: '/login',
+				to: '/login',
 				label: 'Log in',
 			}}
 		/>

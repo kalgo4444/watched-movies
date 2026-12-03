@@ -1,44 +1,38 @@
-'use client';
-
+import { useNavigate } from '@tanstack/react-router';
 import { SearchIcon, XIcon } from 'lucide-react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { MAX_QUERY_LENGTH } from '@/entities/movie/model/max-query-length';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
-import { MAX_QUERY_LENGTH } from '../model/max-query-length';
 
 const DEBOUNCE_MS = 400;
 
-export function SearchInput() {
-	const router = useRouter();
-	const searchParams = useSearchParams();
-	const currentQuery = searchParams.get('q') ?? '';
-	const [value, setValue] = useState(currentQuery);
+/** `query` is the `?q=` value; typing updates it after a debounce. */
+export function SearchInput({ query }: { query: string }) {
+	const navigate = useNavigate();
+	const [value, setValue] = useState(query);
 
-	const sentQuery = useRef(currentQuery);
+	const sentQuery = useRef(query);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	// The URL changed from outside (header link, back button): follow it.
 	useEffect(() => {
-		if (currentQuery === sentQuery.current) return;
+		if (query === sentQuery.current) return;
 		clearTimeout(timer.current);
-		sentQuery.current = currentQuery;
-		setValue(currentQuery);
-	}, [currentQuery]);
+		sentQuery.current = query;
+		setValue(query);
+	}, [query]);
 
 	useEffect(() => () => clearTimeout(timer.current), []);
 
-	// Navigate from the event, not an effect: Cache Components keeps this state and replays effects.
 	function handleChange(nextValue: string) {
 		setValue(nextValue);
 		clearTimeout(timer.current);
 		timer.current = setTimeout(() => {
-			const query = nextValue.trim();
-			sentQuery.current = query;
-			router.replace(
-				query ? `/search?q=${encodeURIComponent(query)}` : '/search',
-			);
+			const q = nextValue.trim();
+			sentQuery.current = q;
+			void navigate({ to: '/search', search: q ? { q } : {}, replace: true });
 		}, DEBOUNCE_MS);
 	}
 
@@ -59,7 +53,7 @@ export function SearchInput() {
 				aria-label='Search movies'
 				className='px-9 max-sm:pr-11 [&::-webkit-search-cancel-button]:appearance-none'
 				// On phones the keyboard would cover existing results.
-				autoFocus={!currentQuery}
+				autoFocus={!query}
 				maxLength={MAX_QUERY_LENGTH}
 			/>
 			{value && (

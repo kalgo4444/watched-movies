@@ -1,8 +1,12 @@
 .git
-.next
 node_modules
+.output
+.nitro
+.tanstack
+dist
 .env*
 .claude
+.vscode
 .playwright-mcp
 audits
 docs

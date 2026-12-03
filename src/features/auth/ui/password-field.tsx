@@ -1,7 +1,5 @@
-'use client';
-
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -13,9 +11,6 @@ type PasswordFieldProps = {
 
 export function PasswordField({ autoComplete, minLength }: PasswordFieldProps) {
 	const [isVisible, setIsVisible] = useState(false);
-
-	// Cache Components keeps state after leaving the page: hide the password again.
-	useLayoutEffect(() => () => setIsVisible(false), []);
 
 	return (
 		<div className='flex flex-col gap-2'>
