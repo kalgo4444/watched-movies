@@ -1,13 +1,13 @@
 # Watched Movies
 
-Ko'rgan filmlaringiz uchun shaxsiy kundalik. Qaysi filmni qachon ko'rganingizni va unga qanday baho berganingizni bir joyda saqlaydi.
+A personal diary for the movies you've watched. It keeps in one place which movies you watched, when, and how you rated them.
 
-## Nima qila oladi
+## What it can do
 
-- Email va parol bilan ro'yxatdan o'tish va kirish.
-- Filmni nomi bo'yicha qidirish (ma'lumotlar TMDB film bazasidan olinadi).
-- Film haqida batafsil ko'rish: tavsif, janr, davomiylik va umumiy reyting.
-- Filmni "ko'rilgan" deb belgilash, ko'rgan sana va o'z bahoyingizni (1–10, ixtiyoriy) kiritish.
-- Ko'rilgan filmlar ro'yxatini ko'rish va keraksizini o'chirish.
+- Sign up and sign in with email and password.
+- Search for movies by title (data comes from the TMDB movie database).
+- See movie details: overview, genres, runtime and overall rating.
+- Mark a movie as watched, with the date you watched it and your own rating (1–10, optional).
+- View your list of watched movies and remove the ones you don't need.
 
-Har bir foydalanuvchi faqat o'z ro'yxatini ko'radi.
+Each user sees only their own list.
