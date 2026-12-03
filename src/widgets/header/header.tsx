@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { LogoutButton } from '@/features/auth/ui/logout-button';
 import { getCurrentUser } from '@/shared/lib/supabase/server';
+import { Brand } from '@/shared/ui/brand';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { NavLink } from './nav-link';
 import { NAV_LINK_CLASSES } from './nav-link-classes';
@@ -29,6 +30,9 @@ export function Header() {
 		<header className='border-b'>
 			<div className='mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4'>
 				<nav className='flex items-center gap-4 text-sm font-medium'>
+					<Link href='/movies' className='mr-2 flex items-center max-sm:h-10'>
+						<Brand labelClassName='max-sm:sr-only' />
+					</Link>
 					{NAV_ITEMS.map(item => (
 						// usePathname is request-time data on /movies/[id].
 						<Suspense

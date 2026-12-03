@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { unstable_rethrow } from 'next/navigation';
 import {
 	type FormEvent,
 	startTransition,
@@ -47,10 +48,16 @@ export function AuthForm({
 	const formRef = useRef<HTMLFormElement>(null);
 	const [state, formAction, isPending] = useActionState(
 		async (prev: AuthState, formData: FormData) => {
-			const next = await action(prev, formData);
-			// A message means success: clear the fields. Errors keep them.
-			if (next.message) formRef.current?.reset();
-			return next;
+			try {
+				const next = await action(prev, formData);
+				// A message means success: clear the fields. Errors keep them.
+				if (next.message) formRef.current?.reset();
+				return next;
+			} catch (error) {
+				// A redirect() inside the action arrives as a thrown error.
+				unstable_rethrow(error);
+				return { error: 'Something went wrong. Try again.', message: null };
+			}
 		},
 		initialState,
 	);

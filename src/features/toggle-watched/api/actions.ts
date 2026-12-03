@@ -9,6 +9,10 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 
 const UNIQUE_VIOLATION = '23505';
 const NOT_SIGNED_IN: ActionResult = { ok: false, error: 'Not signed in' };
+const SAVE_FAILED: ActionResult = {
+	ok: false,
+	error: 'Could not save. Try again.',
+};
 
 function revalidateMovies() {
 	// "layout" also covers /movies/[id].
@@ -23,7 +27,13 @@ export async function addWatched(rawInput: unknown): Promise<ActionResult> {
 	const supabase = await getSignedInClient();
 	if (!supabase) return NOT_SIGNED_IN;
 
-	const movie = await getMovie(input.tmdbId);
+	let movie: Awaited<ReturnType<typeof getMovie>>;
+	try {
+		movie = await getMovie(input.tmdbId);
+	} catch {
+		console.error('add watched failed: TMDB lookup');
+		return SAVE_FAILED;
+	}
 	if (!movie) return { ok: false, error: 'Movie not found' };
 
 	const { error } = await supabase.from('watched_movies').insert({
@@ -40,7 +50,7 @@ export async function addWatched(rawInput: unknown): Promise<ActionResult> {
 			return { ok: false, error: 'Already in your watched list' };
 		}
 		console.error('add watched failed', error.code);
-		return { ok: false, error: 'Could not save. Try again.' };
+		return SAVE_FAILED;
 	}
 
 	revalidateMovies();

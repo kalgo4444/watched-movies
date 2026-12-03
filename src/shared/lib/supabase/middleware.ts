@@ -1,14 +1,14 @@
 import { createServerClient } from '@supabase/ssr';
-import type { User } from '@supabase/supabase-js';
 import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '@/shared/config/env';
 import { cookieOptions } from './cookie-options';
 
-type SessionResult = { response: NextResponse; user: User | null };
+type SessionResult = { response: NextResponse; isSignedIn: boolean };
 
 // Official @supabase/ssr pattern: refresh the auth token and forward cookies to both request and response.
 export async function updateSession(
 	request: NextRequest,
+	{ verify }: { verify: boolean },
 ): Promise<SessionResult> {
 	let response = NextResponse.next({ request });
 
@@ -37,10 +37,14 @@ export async function updateSession(
 		},
 	);
 
-	// Do not run code between createServerClient and getUser().
-	const {
-		data: { user },
-	} = await supabase.auth.getUser();
+	// Do not run code between createServerClient and the auth call.
+	// getClaims verifies the JWT locally with asymmetric signing keys (no Auth round trip),
+	// so it can't see a revoked session. `verify` asks Auth, which also clears its cookies.
+	if (verify) {
+		const { data } = await supabase.auth.getUser();
+		return { response, isSignedIn: Boolean(data.user) };
+	}
+	const { data } = await supabase.auth.getClaims();
 
-	return { response, user };
+	return { response, isSignedIn: Boolean(data?.claims) };
 }

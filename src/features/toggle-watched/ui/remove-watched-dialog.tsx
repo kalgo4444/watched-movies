@@ -14,7 +14,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '@/shared/ui/dialog';
-import { removeWatched } from '../api/actions';
+import { type ActionResult, removeWatched } from '../api/actions';
 
 type RemoveWatchedDialogProps = {
 	tmdbId: number;
@@ -30,7 +30,10 @@ export function RemoveWatchedDialog({
 
 	function handleRemove() {
 		startTransition(async () => {
-			const result = await removeWatched(tmdbId);
+			const result = await removeWatched(tmdbId).catch((): ActionResult => ({
+				ok: false,
+				error: 'Could not remove. Try again.',
+			}));
 			if (!result.ok) {
 				toast.error(result.error);
 				return;
