@@ -5,6 +5,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { posterUrl } from '../lib/image-url';
 import { releaseYear } from '../lib/release-year';
+import { MovieImage } from './movie-image';
 
 type MovieCardProps = {
 	tmdbId: number;
@@ -40,11 +41,11 @@ export function MovieCard({
 				className='group flex flex-1 flex-col'
 			>
 				<div className='relative aspect-2/3 bg-muted'>
-					<img
+					<MovieImage
 						src={posterUrl(posterPath)}
 						alt={title}
 						loading={eager ? 'eager' : 'lazy'}
-						className='absolute inset-0 size-full object-cover transition-opacity group-hover:opacity-90'
+						className='absolute inset-0 size-full object-cover data-loaded:group-hover:opacity-90'
 					/>
 					{voteAverage ? (
 						<Badge className='absolute top-2 left-2 gap-1' title='TMDB rating'>

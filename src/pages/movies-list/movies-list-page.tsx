@@ -17,7 +17,7 @@ export function MoviesListPage() {
 				<span className='text-muted-foreground'>({movies.length})</span>
 			</h1>
 			{movies.length === 0 ? (
-				<div className='flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center'>
+				<div className='flex animate-in flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center duration-300 ease-out fade-in slide-in-from-bottom-2 motion-reduce:slide-in-from-bottom-0'>
 					<p className='text-muted-foreground'>
 						You haven&apos;t marked any movies as watched yet.
 					</p>
