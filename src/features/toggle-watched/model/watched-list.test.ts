@@ -16,7 +16,7 @@ function row(tmdbId: number, watchedAt: string): WatchedMovie {
 	};
 }
 
-const ids = (list: WatchedMovie[]) => list.map(item => item.tmdb_id);
+const ids = (list: Array<WatchedMovie>) => list.map(item => item.tmdb_id);
 
 describe('insertWatched', () => {
 	const list = [row(1, '2026-03-01'), row(2, '2026-02-01')];

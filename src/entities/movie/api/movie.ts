@@ -12,7 +12,9 @@ export type SearchMoviesInput = { query: string; page: number };
 export const getMovieFn = createServerFn({ method: 'GET' })
 	.middleware([authMiddleware])
 	.validator((id: number) => {
-		if (!isValidTmdbId(id)) throw new Error('Invalid movie id');
+		if (!isValidTmdbId(id)) {
+			throw new Error('Invalid movie id');
+		}
 		return id;
 	})
 	.handler(({ data }) => fetchMovie(data));

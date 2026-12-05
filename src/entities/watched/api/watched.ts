@@ -14,7 +14,7 @@ export const getWatchedListFn = createServerFn({ method: 'GET' })
 			.select('*')
 			.order('watched_at', { ascending: false })
 			.order('created_at', { ascending: false })
-			.returns<WatchedMovie[]>();
+			.returns<Array<WatchedMovie>>();
 		if (error) {
 			console.error('watched list failed', error.code);
 			throw new Error('Could not load your movies');

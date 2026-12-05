@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type FormEvent, useRef } from 'react';
+import { useRef } from 'react';
+import type { FormEvent } from 'react';
 import { Button } from '@/shared/ui/button';
 import {
 	Card,
@@ -41,9 +42,13 @@ export function AuthForm({
 	const mutation = useMutation({
 		mutationFn: submit,
 		onSuccess: async result => {
-			if (result.error) return;
+			if (result.error) {
+				return;
+			}
 			// A message means success: clear the fields. Errors keep them.
-			if (result.message) formRef.current?.reset();
+			if (result.message) {
+				formRef.current?.reset();
+			}
 			await onSuccess(result);
 		},
 	});

@@ -35,10 +35,11 @@ const productionHeaders: Record<string, string> = {
 
 const securityHeadersMiddleware = createMiddleware().server(({ next }) => {
 	setResponseHeaders(
-		new Headers({
-			...securityHeaders,
-			...(process.env.NODE_ENV === 'production' ? productionHeaders : {}),
-		}),
+		new Headers(
+			process.env.NODE_ENV === 'production'
+				? { ...securityHeaders, ...productionHeaders }
+				: securityHeaders,
+		),
 	);
 	return next();
 });
@@ -47,7 +48,9 @@ const securityHeadersMiddleware = createMiddleware().server(({ next }) => {
 const compressionMiddleware = createMiddleware().server(
 	async ({ next, request }) => {
 		const result = await next();
-		if (process.env.NODE_ENV !== 'production') return result;
+		if (process.env.NODE_ENV !== 'production') {
+			return result;
+		}
 		const acceptEncoding = request.headers.get('accept-encoding') ?? '';
 		return {
 			...result,

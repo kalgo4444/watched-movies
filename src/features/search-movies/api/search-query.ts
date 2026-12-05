@@ -22,7 +22,9 @@ export const searchMoviesQueryOptions = (query: string) =>
 	});
 
 /** TMDB can repeat a movie across pages. */
-export function uniqueMovies(pages: SearchMoviesResponse[]): MovieShort[] {
+export function uniqueMovies(
+	pages: Array<SearchMoviesResponse>,
+): Array<MovieShort> {
 	const byId = new Map(
 		pages.flatMap(page => page.results).map(movie => [movie.id, movie]),
 	);

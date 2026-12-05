@@ -18,8 +18,12 @@ function fail(error: string): AuthResult {
 function readCredentials(input: Credentials): Credentials | string {
 	const email = typeof input?.email === 'string' ? input.email.trim() : '';
 	const password = typeof input?.password === 'string' ? input.password : '';
-	if (!email) return 'Email is required';
-	if (!password) return 'Password is required';
+	if (!email) {
+		return 'Email is required';
+	}
+	if (!password) {
+		return 'Password is required';
+	}
 	return { email, password };
 }
 
@@ -27,7 +31,9 @@ export const loginFn = createServerFn({ method: 'POST' })
 	.validator((input: Credentials) => input)
 	.handler(async ({ data }): Promise<AuthResult> => {
 		const credentials = readCredentials(data);
-		if (typeof credentials === 'string') return fail(credentials);
+		if (typeof credentials === 'string') {
+			return fail(credentials);
+		}
 
 		const supabase = createSupabaseServerClient();
 		const { error } = await supabase.auth.signInWithPassword(credentials);
@@ -46,7 +52,9 @@ export const registerFn = createServerFn({ method: 'POST' })
 	.validator((input: Credentials) => input)
 	.handler(async ({ data }): Promise<AuthResult> => {
 		const credentials = readCredentials(data);
-		if (typeof credentials === 'string') return fail(credentials);
+		if (typeof credentials === 'string') {
+			return fail(credentials);
+		}
 		if (credentials.password.length < MIN_PASSWORD_LENGTH) {
 			return fail(
 				`Password must be at least ${MIN_PASSWORD_LENGTH} characters`,

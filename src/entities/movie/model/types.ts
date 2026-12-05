@@ -13,12 +13,12 @@ export type MovieDetails = MovieShort & {
 	backdrop_path: string | null;
 	overview: string;
 	runtime: number | null;
-	genres: Genre[];
+	genres: Array<Genre>;
 };
 
 export type SearchMoviesResponse = {
 	page: number;
-	results: MovieShort[];
+	results: Array<MovieShort>;
 	total_pages: number;
 	total_results: number;
 };

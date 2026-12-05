@@ -11,7 +11,9 @@ export const Route = createFileRoute('/_auth')({
 			...currentUserQueryOptions(),
 			staleTime: 0,
 		});
-		if (user) throw redirect({ to: '/movies' });
+		if (user) {
+			throw redirect({ to: '/movies' });
+		}
 	},
 	component: AuthLayout,
 });

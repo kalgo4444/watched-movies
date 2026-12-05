@@ -8,8 +8,11 @@ export function BackButton() {
 
 	function handleClick() {
 		// Opened directly (new tab): there is no page to go back to.
-		if (canGoBack) router.history.back();
-		else void router.navigate({ to: '/movies' });
+		if (canGoBack) {
+			router.history.back();
+		} else {
+			void router.navigate({ to: '/movies' });
+		}
 	}
 
 	return (

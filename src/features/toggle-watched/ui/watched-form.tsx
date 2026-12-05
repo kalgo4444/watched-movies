@@ -25,7 +25,8 @@ export function WatchedForm({ tmdbId, movieTitle, onSaved }: WatchedFormProps) {
 	const dateId = `${id}-date`;
 	const [dateOpen, setDateOpen] = useState(false);
 	// Mounts only on the client when the dialog opens, so "today" is safe here.
-	const [watchedAt, setWatchedAt] = useState(() => new Date());
+	const [today] = useState(() => new Date());
+	const [watchedAt, setWatchedAt] = useState(today);
 	const [rating, setRating] = useState<number | null>(null);
 	const addWatched = useAddWatched();
 
@@ -83,7 +84,7 @@ export function WatchedForm({ tmdbId, movieTitle, onSaved }: WatchedFormProps) {
 								defaultMonth={watchedAt}
 								selected={watchedAt}
 								onSelect={handleDateSelect}
-								disabled={{ after: new Date() }}
+								disabled={{ after: today }}
 							/>
 						</PopoverContent>
 					</Popover>
