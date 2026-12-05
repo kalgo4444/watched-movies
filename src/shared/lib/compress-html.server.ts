@@ -20,6 +20,7 @@ export function compressHtml(
 	const gzip = createGzip({ flush: constants.Z_SYNC_FLUSH });
 	// pipeline destroys both streams on failure, which errors the response body.
 	// The casts bridge the DOM and Node typings of the same runtime stream class.
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- DOM and Node typings of the same class.
 	const source = Readable.fromWeb(response.body as NodeReadableStream);
 	pipeline(source, gzip, () => {});
 
@@ -27,6 +28,7 @@ export function compressHtml(
 	headers.set('content-encoding', 'gzip');
 	headers.append('vary', 'Accept-Encoding');
 	headers.delete('content-length');
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- DOM and Node typings of the same class.
 	return new Response(Readable.toWeb(gzip) as ReadableStream, {
 		status: response.status,
 		statusText: response.statusText,

@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
-import {
-	MovieCardSkeleton,
-	type MovieCardSkeletonProps,
-} from '@/entities/movie/ui/movie-card';
+import { MovieCardSkeleton } from '@/entities/movie/ui/movie-card';
+import type { MovieCardSkeletonProps } from '@/entities/movie/ui/movie-card';
 
 const GRID_CLASSES =
 	'grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5';

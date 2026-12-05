@@ -36,8 +36,8 @@ export function WatchedDialog({ tmdbId, movieTitle }: WatchedDialogProps) {
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger
 				// Start loading the form before the click, so it's usually ready on open.
-				onPointerEnter={loadWatchedForm}
-				onFocus={loadWatchedForm}
+				onPointerEnter={() => void loadWatchedForm()}
+				onFocus={() => void loadWatchedForm()}
 				render={<Button size='sm' className='max-sm:h-10' />}
 			>
 				Mark as watched

@@ -5,7 +5,7 @@ import { addWatchedFn, removeWatchedFn } from '../api/watched-actions';
 import type { AddWatchedInput } from './input';
 import { insertWatched, removeWatched } from './watched-list';
 
-type ListUpdate = (list: WatchedMovie[]) => WatchedMovie[];
+type ListUpdate = (list: Array<WatchedMovie>) => Array<WatchedMovie>;
 
 /**
  * Applies a saved change to the cached watched list directly,
@@ -14,7 +14,7 @@ type ListUpdate = (list: WatchedMovie[]) => WatchedMovie[];
 function useUpdateWatchedList() {
 	const queryClient = useQueryClient();
 	return (update: ListUpdate) =>
-		queryClient.setQueryData<WatchedMovie[]>(watchedKeys.all, list =>
+		queryClient.setQueryData<Array<WatchedMovie>>(watchedKeys.all, list =>
 			list ? update(list) : list,
 		);
 }
@@ -24,7 +24,9 @@ export function useAddWatched() {
 	return useMutation({
 		mutationFn: (input: AddWatchedInput) => addWatchedFn({ data: input }),
 		onSuccess: result => {
-			if (result.ok) updateList(list => insertWatched(list, result.movie));
+			if (result.ok) {
+				updateList(list => insertWatched(list, result.movie));
+			}
 		},
 	});
 }
@@ -34,7 +36,9 @@ export function useRemoveWatched() {
 	return useMutation({
 		mutationFn: (tmdbId: number) => removeWatchedFn({ data: tmdbId }),
 		onSuccess: (result, tmdbId) => {
-			if (result.ok) updateList(list => removeWatched(list, tmdbId));
+			if (result.ok) {
+				updateList(list => removeWatched(list, tmdbId));
+			}
 		},
 	});
 }

@@ -9,12 +9,16 @@ export const Route = createFileRoute('/_protected/movies/$id')({
 	// With defaultPreload 'intent', hovering a movie card warms this cache.
 	loader: async ({ context, params }) => {
 		const id = parseMovieId(params.id);
-		if (!id) throw notFound();
+		if (!id) {
+			throw notFound();
+		}
 		const [movie] = await Promise.all([
 			context.queryClient.ensureQueryData(movieQueryOptions(id)),
 			context.queryClient.ensureQueryData(watchedListQueryOptions()),
 		]);
-		if (!movie) throw notFound();
+		if (!movie) {
+			throw notFound();
+		}
 		return { id, title: movie.title };
 	},
 	head: ({ loaderData }) => ({

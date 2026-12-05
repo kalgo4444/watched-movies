@@ -11,7 +11,9 @@ import { Badge } from '@/shared/ui/badge';
 import { BackButton } from './ui/back-button';
 
 function formatRuntime(minutes: number | null): string | null {
-	if (!minutes) return null;
+	if (!minutes) {
+		return null;
+	}
 	const hours = Math.floor(minutes / 60);
 	return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
 }
@@ -20,7 +22,9 @@ export function MovieDetailsPage({ movieId }: { movieId: number }) {
 	const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
 	// Reuses the cached watched list instead of a separate per-movie request.
 	const { data: watchedList } = useSuspenseQuery(watchedListQueryOptions());
-	if (!movie) throw notFound();
+	if (!movie) {
+		throw notFound();
+	}
 
 	const watched = watchedList.find(item => item.tmdb_id === movie.id) ?? null;
 	const backdrop = tmdbImageUrl(movie.backdrop_path, 'w1280');

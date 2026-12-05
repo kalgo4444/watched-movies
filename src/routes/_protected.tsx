@@ -8,7 +8,9 @@ export const Route = createFileRoute('/_protected')({
 		const user = await context.queryClient.fetchQuery(
 			currentUserQueryOptions(),
 		);
-		if (!user) throw redirect({ to: '/login' });
+		if (!user) {
+			throw redirect({ to: '/login' });
+		}
 		return { user };
 	},
 	component: ProtectedLayout,

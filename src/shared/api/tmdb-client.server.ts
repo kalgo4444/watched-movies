@@ -26,6 +26,9 @@ export async function tmdbGet<T>(
 		},
 		signal: AbortSignal.timeout(TIMEOUT_MS),
 	});
-	if (!response.ok) throw new TmdbError(response.status);
+	if (!response.ok) {
+		throw new TmdbError(response.status);
+	}
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the TMDB response shape is trusted.
 	return (await response.json()) as T;
 }

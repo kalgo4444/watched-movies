@@ -5,7 +5,8 @@ import type { MovieDetails } from '@/entities/movie/model/types';
 import { WATCHED_TABLE } from '@/entities/watched/api/watched';
 import type { WatchedMovie } from '@/entities/watched/model/types';
 import { authMiddleware } from '@/shared/api/auth-middleware';
-import { type AddWatchedInput, parseAddWatchedInput } from '../model/input';
+import { parseAddWatchedInput } from '../model/input';
+import type { AddWatchedInput } from '../model/input';
 
 type ActionError = { ok: false; error: string };
 export type ActionResult = { ok: true } | ActionError;
@@ -24,7 +25,9 @@ export const addWatchedFn = createServerFn({ method: 'POST' })
 	.validator((input: AddWatchedInput) => input)
 	.handler(async ({ data, context }): Promise<AddWatchedResult> => {
 		const input = parseAddWatchedInput(data);
-		if (typeof input === 'string') return { ok: false, error: input };
+		if (typeof input === 'string') {
+			return { ok: false, error: input };
+		}
 
 		let movie: MovieDetails | null;
 		try {
@@ -33,7 +36,9 @@ export const addWatchedFn = createServerFn({ method: 'POST' })
 			console.error('add watched failed: TMDB lookup');
 			return SAVE_FAILED;
 		}
-		if (!movie) return { ok: false, error: 'Movie not found' };
+		if (!movie) {
+			return { ok: false, error: 'Movie not found' };
+		}
 
 		const { data: saved, error } = await context.supabase
 			.from(WATCHED_TABLE)
@@ -47,7 +52,7 @@ export const addWatchedFn = createServerFn({ method: 'POST' })
 				watched_at: input.watchedAt,
 			})
 			.select('*')
-			.returns<WatchedMovie[]>()
+			.returns<Array<WatchedMovie>>()
 			.single();
 		if (error) {
 			if (error.code === UNIQUE_VIOLATION) {
@@ -63,7 +68,9 @@ export const removeWatchedFn = createServerFn({ method: 'POST' })
 	.middleware([authMiddleware])
 	.validator((tmdbId: number) => tmdbId)
 	.handler(async ({ data, context }): Promise<ActionResult> => {
-		if (!isValidTmdbId(data)) return { ok: false, error: 'Invalid movie id' };
+		if (!isValidTmdbId(data)) {
+			return { ok: false, error: 'Invalid movie id' };
+		}
 
 		const { error } = await context.supabase
 			.from(WATCHED_TABLE)

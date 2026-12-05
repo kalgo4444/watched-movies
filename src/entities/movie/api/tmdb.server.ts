@@ -17,7 +17,9 @@ export async function fetchMovie(id: number): Promise<MovieDetails | null> {
 	try {
 		return await tmdbGet<MovieDetails>(`/movie/${id}`);
 	} catch (error) {
-		if (error instanceof TmdbError && error.status === 404) return null;
+		if (error instanceof TmdbError && error.status === 404) {
+			return null;
+		}
 		throw error;
 	}
 }

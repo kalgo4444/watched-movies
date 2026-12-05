@@ -25,14 +25,15 @@ function renderAndConfirm() {
 	return {
 		cachedIds: () =>
 			queryClient
-				.getQueryData<{ tmdb_id: number }[]>(['watched'])
+				.getQueryData<Array<{ tmdb_id: number }>>(['watched'])
 				?.map(item => item.tmdb_id),
 	};
 }
 
 async function confirm() {
 	const buttons = await screen.findAllByRole('button', { name: 'Remove' });
-	fireEvent.click(buttons[buttons.length - 1] as HTMLElement);
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the test knows the element type.
+	fireEvent.click(buttons.at(-1) as HTMLElement);
 }
 
 describe('RemoveWatchedDialog', () => {

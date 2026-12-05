@@ -18,7 +18,9 @@ export function SearchInput({ query }: { query: string }) {
 
 	// The URL changed from outside (header link, back button): follow it.
 	useEffect(() => {
-		if (query === sentQuery.current) return;
+		if (query === sentQuery.current) {
+			return;
+		}
 		clearTimeout(timer.current);
 		sentQuery.current = query;
 		setValue(query);
