@@ -18,7 +18,6 @@ export function MovieGridSkeleton({
 	return (
 		<MovieGrid>
 			{Array.from({ length: count }, (_, i) => (
-				// biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
 				<li key={i}>
 					<MovieCardSkeleton {...card} />
 				</li>
