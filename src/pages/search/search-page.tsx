@@ -29,14 +29,14 @@ function SearchResults({ query }: { query: string }) {
 
 	if (movies.length === 0) {
 		return (
-			<p className='text-muted-foreground'>
+			<p className='animate-in text-muted-foreground duration-200 ease-out fade-in'>
 				No movies found for &ldquo;{query}&rdquo;.
 			</p>
 		);
 	}
 
 	return (
-		<div className='flex flex-col gap-6'>
+		<div className='flex animate-in flex-col gap-6 duration-200 ease-out fade-in'>
 			<MovieGrid>
 				{movies.map((movie, index) => (
 					<li key={movie.id}>

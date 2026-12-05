@@ -4,6 +4,7 @@ import { StarIcon } from 'lucide-react';
 import { movieQueryOptions } from '@/entities/movie/api/movie';
 import { posterUrl, tmdbImageUrl } from '@/entities/movie/lib/image-url';
 import { releaseYear } from '@/entities/movie/lib/release-year';
+import { MovieImage } from '@/entities/movie/ui/movie-image';
 import { watchedListQueryOptions } from '@/entities/watched/api/watched';
 import { WatchedInfo } from '@/entities/watched/ui/watched-info';
 import { WatchedButton } from '@/features/toggle-watched/ui/watched-button';
@@ -37,7 +38,7 @@ export function MovieDetailsPage({ movieId }: { movieId: number }) {
 			<BackButton />
 			{backdrop && (
 				<div className='relative aspect-21/9 max-h-80 overflow-hidden rounded-xl bg-muted'>
-					<img
+					<MovieImage
 						src={backdrop}
 						alt=''
 						fetchPriority='high'
@@ -47,7 +48,7 @@ export function MovieDetailsPage({ movieId }: { movieId: number }) {
 			)}
 			<div className='grid grid-cols-[7rem_1fr] gap-4 sm:grid-cols-[14rem_1fr] sm:grid-rows-[auto_1fr] sm:gap-x-6'>
 				<div className='relative aspect-2/3 self-start overflow-hidden rounded-xl bg-muted sm:row-span-2'>
-					<img
+					<MovieImage
 						src={posterUrl(movie.poster_path, 'w500')}
 						alt={movie.title}
 						className='absolute inset-0 size-full object-cover'
